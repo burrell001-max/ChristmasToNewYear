@@ -50,10 +50,11 @@ $pageTheme = $theme;
 $bodyClass = 'page-card tpl-' . $template['slug'];
 $headerMinimal = true;
 $seoMeta = [
-    'title'       => 'A holiday card for ' . $recipient . ' from ' . $sender . ' 🎄 | ' . $siteName,
-    'description' => 'Open your personalized ' . ($theme === 'newyear' ? 'New Year' : ($theme === 'combined' ? 'Christmas and New Year' : 'Christmas')) . ' card from ' . $sender . '. Create and send your own free animated card in under a minute.',
-    'robots'      => 'noindex, follow',
-    'og_type'     => 'article',
+    'title'         => 'A holiday card for ' . $recipient . ' from ' . $sender . ' 🎄 | ' . $siteName,
+    'description'   => 'Open your personalized ' . ($theme === 'newyear' ? 'New Year' : ($theme === 'combined' ? 'Christmas and New Year' : 'Christmas')) . ' card from ' . $sender . '. Create and send your own free animated card in under a minute.',
+    'robots'        => 'noindex, follow',
+    'og_type'       => 'article',
+    'keywords_hint' => seo_keywords('card'),
 ];
 
 require INCLUDES_PATH . '/header.php';

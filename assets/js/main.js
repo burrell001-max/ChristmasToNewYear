@@ -390,7 +390,8 @@
             var initial = buttons[0].getAttribute('data-mode-filter');
             var preset = scope.querySelector('input[type="radio"]:checked');
             if (preset) {
-                var presetMode = preset.getAttribute('data-mode');
+                var presetCard = preset.closest('[data-mode]');
+                var presetMode = presetCard ? presetCard.getAttribute('data-mode') : null;
                 if (presetMode === 'christmas' || presetMode === 'newyear') {
                     initial = presetMode;
                 }

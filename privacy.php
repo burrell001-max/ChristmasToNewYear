@@ -8,10 +8,14 @@ $expiryDays = card_expiry_days();
 $contactEmail = (string) get_setting('contact_email', '');
 
 $seoMeta = [
-    'title'       => 'Privacy Policy | ChristmasToNewYear',
-    'description' => 'How ChristmasToNewYear handles your data: no accounts, no analytics, no ads. Cards are public to anyone with the link and are deleted after they expire. 🎄',
-    'robots'      => 'index, follow',
-    'canonical'   => url('privacy'),
+    'title'         => 'Privacy Policy for Free Holiday E-Cards | ' . $siteName,
+    'description'   => 'How ChristmasToNewYear handles your data: no accounts, no analytics, no ads. Cards are public to anyone with the link and are deleted after they expire. 🎄',
+    'robots'        => 'index, follow',
+    'canonical'     => url('privacy'),
+    'keywords_hint' => seo_keywords('privacy'),
+    'schema'        => [
+        schema_breadcrumbs([['name' => 'Privacy', 'path' => 'privacy']]),
+    ],
 ];
 $activeNav = 'privacy';
 
@@ -20,6 +24,7 @@ require INCLUDES_PATH . '/header.php';
 
 <section class="section page-head">
   <div class="container center-box">
+    <?= breadcrumbs_html([['name' => 'Privacy', 'path' => 'privacy']]) ?>
     <p class="eyebrow">🔒 Privacy</p>
     <h1>Privacy Policy</h1>
     <p class="lead">Short version: we collect only what a greeting card needs, and every card deletes itself after it expires.</p>

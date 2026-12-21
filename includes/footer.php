@@ -18,14 +18,21 @@ $footerNote = (string) get_setting('footer_note', '');
       <p class="footer-logo"><span aria-hidden="true">🎄</span> <?= e($siteName) ?> <span aria-hidden="true">🎆</span></p>
       <p class="footer-tagline"><?= e($siteTagline) ?></p>
     </div>
-    <nav class="footer-nav" aria-label="Footer navigation">
+    <nav class="footer-nav" aria-label="Create a card">
       <p class="footer-heading">Create</p>
-      <a href="<?= e(url('')) ?>">Home</a>
       <a href="<?= e(url('create-greeting')) ?>">Create a greeting card</a>
       <a href="<?= e(url('templates')) ?>">Template gallery</a>
+      <a href="<?= e(url('christmas-greeting-cards')) ?>">Christmas greeting cards</a>
+      <a href="<?= e(url('new-year-greeting-cards')) ?>">New Year greeting cards</a>
+    </nav>
+    <nav class="footer-nav" aria-label="Greeting ideas">
+      <p class="footer-heading">Ideas</p>
+      <a href="<?= e(url('christmas-messages')) ?>">Christmas messages</a>
+      <a href="<?= e(url('new-year-wishes')) ?>">New Year wishes 2027</a>
     </nav>
     <nav class="footer-nav" aria-label="Site links">
       <p class="footer-heading">Site</p>
+      <a href="<?= e(url('')) ?>">Home</a>
       <a href="<?= e(url('about')) ?>">About</a>
       <a href="<?= e(url('contact')) ?>">Contact</a>
       <a href="<?= e(url('privacy')) ?>">Privacy</a>

@@ -402,6 +402,7 @@ function schema_organization(): array
     return [
         '@context' => 'https://schema.org',
         '@type'    => 'Organization',
+        '@id'      => url('') . '#organization',
         'name'     => $siteName,
         'url'      => url(''),
         'logo'     => base_url('assets/img/og-default.png'),
@@ -414,6 +415,7 @@ function schema_website(): array
     return [
         '@context'   => 'https://schema.org',
         '@type'      => 'WebSite',
+        '@id'        => url('') . '#website',
         'name'       => $siteName,
         'url'        => url(''),
         'description' => (string) get_setting('site_description', ''),
@@ -488,6 +490,27 @@ function schema_faq(array $faqs): array
         '@type'      => 'FAQPage',
         'mainEntity' => $questions,
     ];
+}
+
+/** Visible breadcrumb trail. Each item is ['name' => ..., 'path' => ...]; the last item is the current page. */
+function breadcrumbs_html(array $trail): string
+{
+    $items = [['name' => 'Home', 'path' => '']];
+    foreach ($trail as $item) {
+        $items[] = $item;
+    }
+    $last = count($items) - 1;
+
+    $html = '<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>';
+    foreach ($items as $i => $item) {
+        if ($i === $last) {
+            $html .= '<li aria-current="page">' . e($item['name']) . '</li>';
+        } else {
+            $html .= '<li><a href="' . e(url($item['path'])) . '">' . e($item['name']) . '</a></li>';
+        }
+    }
+    $html .= '</ol></nav>';
+    return $html;
 }
 
 /** Render one or more JSON-LD blocks for the page head. */

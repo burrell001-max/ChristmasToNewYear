@@ -99,10 +99,15 @@ if ($prefillTheme === 'christmas' || $prefillTheme === 'newyear') {
 }
 
 $seoMeta = [
-    'title'       => 'Free Christmas & New Year Card Maker | ' . $siteName,
-    'description' => 'Create a free personalized Christmas card online in under a minute. Pick a template, write a holiday message and share your card with one link. 🎄🎆',
-    'robots'      => 'index, follow',
-    'canonical'   => url('create-greeting'),
+    'title'         => 'Free Christmas & New Year Card Maker | ' . $siteName,
+    'description'   => 'Create a free personalized Christmas card online in under a minute. Pick a template, write a holiday message and share your card with one link. 🎄🎆',
+    'robots'        => 'index, follow',
+    'canonical'     => url('create-greeting'),
+    'keywords_hint' => seo_keywords('create'),
+    'schema'        => [
+        schema_web_application(),
+        schema_breadcrumbs([['name' => 'Create a Greeting Card', 'path' => 'create-greeting']]),
+    ],
 ];
 $activeNav = 'create';
 
@@ -112,6 +117,7 @@ require INCLUDES_PATH . '/header.php';
 <section class="section page-head">
   <div class="container">
     <div class="center-box">
+      <?= breadcrumbs_html([['name' => 'Create a Greeting Card', 'path' => 'create-greeting']]) ?>
       <p class="eyebrow">🎁 Free • No sign-up</p>
       <h1>Create Your Holiday Greeting Card</h1>
       <p class="lead">Pick a template, write your message and get a unique link to share. It takes less than a minute. ✨</p>
@@ -147,7 +153,7 @@ require INCLUDES_PATH . '/header.php';
         </div>
         <div class="template-picker" id="template-picker" data-initial-mode="<?= e($initialMode) ?>">
           <?php foreach ($allTemplates as $slug => $tpl): ?>
-            <label class="pick-card tpl-<?= e($slug) ?>">
+            <label class="pick-card tpl-<?= e($slug) ?>" data-mode="<?= e($tpl['mode']) ?>">
               <input type="radio" name="template" value="<?= e($slug) ?>" data-mode="<?= e($tpl['mode']) ?>"<?= $old['template'] === $slug ? ' checked' : '' ?>>
               <span class="pick-preview">
                 <span class="pick-decor" aria-hidden="true"><?= implode(' ', array_map('e', $tpl['decor'])) ?></span>

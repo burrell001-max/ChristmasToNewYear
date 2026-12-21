@@ -49,7 +49,16 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+}
+
 require_once INCLUDES_PATH . '/db.php';
 require_once INCLUDES_PATH . '/functions.php';
+require_once INCLUDES_PATH . '/seo_keywords.php';
 require_once INCLUDES_PATH . '/templates.php';
 require_once INCLUDES_PATH . '/cards.php';
+require_once INCLUDES_PATH . '/messages.php';

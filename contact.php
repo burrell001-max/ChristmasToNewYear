@@ -81,10 +81,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $sent = get_string('sent') === '1' && $errors === [];
 
 $seoMeta = [
-    'title'       => 'Contact Us | ChristmasToNewYear',
-    'description' => 'Questions, ideas or a problem with a greeting card link? Send the ChristmasToNewYear team a message and we will get back to you as soon as we can. 🎄',
-    'robots'      => 'index, follow',
-    'canonical'   => url('contact'),
+    'title'         => 'Contact Us | Free Holiday Cards | ' . $siteName,
+    'description'   => 'Questions, ideas or a problem with a greeting card link? Send the ChristmasToNewYear team a message and we will get back to you as soon as we can. 🎄',
+    'robots'        => 'index, follow',
+    'canonical'     => url('contact'),
+    'keywords_hint' => seo_keywords('contact'),
+    'schema'        => [
+        schema_breadcrumbs([['name' => 'Contact', 'path' => 'contact']]),
+    ],
 ];
 $activeNav = 'contact';
 
@@ -93,6 +97,7 @@ require INCLUDES_PATH . '/header.php';
 
 <section class="section page-head">
   <div class="container center-box">
+    <?= breadcrumbs_html([['name' => 'Contact', 'path' => 'contact']]) ?>
     <p class="eyebrow">💌 Contact</p>
     <h1>Contact ChristmasToNewYear</h1>
     <p class="lead">Found a bug, have an idea for a template, or need help with a card link? Send us a note and we will reply as soon as we can.</p>

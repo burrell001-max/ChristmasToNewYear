@@ -7,10 +7,14 @@ $siteName = (string) get_setting('site_name', 'ChristmasToNewYear');
 $expiryDays = card_expiry_days();
 
 $seoMeta = [
-    'title'       => 'About ChristmasToNewYear | Free Holiday E-Cards',
-    'description' => 'Learn how ChristmasToNewYear helps you send free animated Christmas and New Year greeting cards with one private link. No sign-up, no apps, no clutter. 🎄🎆',
-    'robots'      => 'index, follow',
-    'canonical'   => url('about'),
+    'title'         => 'About ChristmasToNewYear | Free Animated Holiday Cards',
+    'description'   => 'Learn how ChristmasToNewYear helps you send free animated Christmas and New Year greeting cards with one private link. No sign-up, no apps, no clutter. 🎄🎆',
+    'robots'        => 'index, follow',
+    'canonical'     => url('about'),
+    'keywords_hint' => seo_keywords('about'),
+    'schema'        => [
+        schema_breadcrumbs([['name' => 'About', 'path' => 'about']]),
+    ],
 ];
 $activeNav = 'about';
 
@@ -19,6 +23,7 @@ require INCLUDES_PATH . '/header.php';
 
 <section class="section page-head">
   <div class="container center-box">
+    <?= breadcrumbs_html([['name' => 'About', 'path' => 'about']]) ?>
     <p class="eyebrow">🎄🎆 About us</p>
     <h1>About ChristmasToNewYear</h1>
     <p class="lead">A tiny, free tool for one big feeling: letting the people you love know you are thinking of them at Christmas and the New Year.</p>

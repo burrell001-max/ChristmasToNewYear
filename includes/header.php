@@ -78,6 +78,10 @@ $siteNameEsc = e($siteName);
     <?php else: ?>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="<?= e(url('')) ?>"<?= $activeNav === 'home' ? ' class="is-active" aria-current="page"' : '' ?>>Home</a>
+        <a href="<?= e(url('christmas-greeting-cards')) ?>"<?= $activeNav === 'christmas-greeting-cards' ? ' class="is-active" aria-current="page"' : '' ?>>Christmas Cards</a>
+        <a href="<?= e(url('new-year-greeting-cards')) ?>"<?= $activeNav === 'new-year-greeting-cards' ? ' class="is-active" aria-current="page"' : '' ?>>New Year Cards</a>
+        <a href="<?= e(url('christmas-messages')) ?>"<?= $activeNav === 'christmas-messages' ? ' class="is-active" aria-current="page"' : '' ?>>Christmas Messages</a>
+        <a href="<?= e(url('new-year-wishes')) ?>"<?= $activeNav === 'new-year-wishes' ? ' class="is-active" aria-current="page"' : '' ?>>New Year Wishes</a>
         <a href="<?= e(url('templates')) ?>"<?= $activeNav === 'templates' ? ' class="is-active" aria-current="page"' : '' ?>>Templates</a>
         <a href="<?= e(url('about')) ?>"<?= $activeNav === 'about' ? ' class="is-active" aria-current="page"' : '' ?>>About</a>
         <a href="<?= e(url('contact')) ?>"<?= $activeNav === 'contact' ? ' class="is-active" aria-current="page"' : '' ?>>Contact</a>

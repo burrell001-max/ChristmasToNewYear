@@ -8,13 +8,16 @@ $tagline = (string) get_setting('site_tagline', 'Send joy from Christmas to the 
 $expiryDays = card_expiry_days();
 $countdown = countdown_for('site');
 $showcaseSlugs = ['santa-letter', 'winter-wonderland', 'midnight-countdown', 'christmas-to-new-year'];
+$christmasTotal = count_messages(christmas_message_groups());
+$newYearTotal = count_messages(new_year_wish_groups());
 
 $seoMeta = [
-    'title'       => 'Free Christmas & New Year E-Cards | ' . $siteName,
-    'description' => 'Create a free animated Christmas or New Year greeting card online. Add your message, get a unique link and send joy in under a minute. Free! 🎄🎆✨',
-    'robots'      => 'index, follow',
-    'canonical'   => url(''),
-    'schema'      => [schema_website(), schema_organization()],
+    'title'         => 'Free Christmas & New Year E-Cards | ' . $siteName,
+    'description'   => 'Create a free animated Christmas or New Year greeting card online. Add your message, get a unique link and send joy in under a minute. Free! 🎄🎆✨',
+    'robots'        => 'index, follow',
+    'canonical'     => url(''),
+    'keywords_hint' => seo_keywords('home'),
+    'schema'        => [schema_website(), schema_organization()],
 ];
 $activeNav = 'home';
 
@@ -89,6 +92,45 @@ require INCLUDES_PATH . '/header.php';
     <div class="cta-row section-cta">
       <a class="btn btn-ghost" href="<?= e(url('templates')) ?>">Browse all 9 templates ✨</a>
       <a class="btn btn-gold" href="<?= e(url('create-greeting')) ?>">Start Your Card Now 🎁</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="ideas">
+  <div class="container">
+    <div class="section-head center-box">
+      <h2>Holiday cards, messages and wishes</h2>
+      <p class="section-lead">Everything you need to send a thoughtful greeting, from a blank card to ready-made words.</p>
+    </div>
+    <div class="template-grid">
+      <article class="tpl-item">
+        <div class="tpl-info">
+          <h3>🎄 Free Christmas greeting cards</h3>
+          <p>How animated Christmas e-cards work, ideas for everyone on your list and answers to common questions.</p>
+        </div>
+        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="<?= e(url('christmas-greeting-cards')) ?>">Christmas e-cards</a></div>
+      </article>
+      <article class="tpl-item">
+        <div class="tpl-info">
+          <h3>🎆 Free New Year greeting cards</h3>
+          <p>Send a Happy New Year 2027 card with fireworks, champagne gold and a live countdown to midnight.</p>
+        </div>
+        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="<?= e(url('new-year-greeting-cards')) ?>">New Year e-cards</a></div>
+      </article>
+      <article class="tpl-item">
+        <div class="tpl-info">
+          <h3>💌 <?= (int) $christmasTotal ?> Christmas messages</h3>
+          <p>Original Christmas messages for family, friends, coworkers and more. Tap once to add one to your card.</p>
+        </div>
+        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="<?= e(url('christmas-messages')) ?>">Christmas messages</a></div>
+      </article>
+      <article class="tpl-item">
+        <div class="tpl-info">
+          <h3>🥂 <?= (int) $newYearTotal ?> New Year wishes 2027</h3>
+          <p>Warm, funny and short New Year wishes for 2027, grouped by recipient and ready to send.</p>
+        </div>
+        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="<?= e(url('new-year-wishes')) ?>">New Year wishes 2027</a></div>
+      </article>
     </div>
   </div>
 </section>

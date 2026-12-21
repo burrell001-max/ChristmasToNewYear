@@ -7,10 +7,14 @@ $siteName = (string) get_setting('site_name', 'ChristmasToNewYear');
 $list = template_list();
 
 $seoMeta = [
-    'title'       => 'Christmas & New Year Card Templates | ' . $siteName,
-    'description' => 'Browse 9 free animated greeting card templates: 4 Christmas, 4 New Year and a combined Christmas to New Year design. Pick one and send joy in a minute. 🎄🎆',
-    'robots'      => 'index, follow',
-    'canonical'   => url('templates'),
+    'title'         => 'Christmas & New Year Card Templates | ' . $siteName,
+    'description'   => 'Browse 9 free animated greeting card templates: 4 Christmas, 4 New Year and a combined Christmas to New Year design. Pick one and send joy in a minute. 🎄🎆',
+    'robots'        => 'index, follow',
+    'canonical'     => url('templates'),
+    'keywords_hint' => seo_keywords('templates'),
+    'schema'        => [
+        schema_breadcrumbs([['name' => 'Card Templates', 'path' => 'templates']]),
+    ],
 ];
 $activeNav = 'templates';
 
@@ -19,6 +23,7 @@ require INCLUDES_PATH . '/header.php';
 
 <section class="section page-head">
   <div class="container center-box">
+    <?= breadcrumbs_html([['name' => 'Card Templates', 'path' => 'templates']]) ?>
     <p class="eyebrow">✨ 9 animated designs</p>
     <h1>Christmas &amp; New Year Card Templates</h1>
     <p class="lead">Four Christmas designs with falling snow, four New Year designs with fireworks, and one combined "Christmas to New Year" card that celebrates both holidays. Every template is free and works on phones and computers.</p>

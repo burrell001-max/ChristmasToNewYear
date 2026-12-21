@@ -469,7 +469,7 @@ a:not(.btn):hover {
   align-items: center;
   gap: 0.4rem;
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+  font-size: clamp(1.05rem, 2.2vw, 1.24rem);
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
@@ -488,8 +488,8 @@ a:not(.btn):hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.9rem;
-  font-size: 0.95rem;
+  gap: 0.25rem 0.7rem;
+  font-size: 0.89rem;
 }
 
 .site-nav a:not(.btn) {
@@ -1213,12 +1213,22 @@ textarea[aria-invalid="true"] {
 /* ---------- Message library ---------- */
 
 .message-group {
-  margin-top: 2.2rem;
+  margin-top: 2.4rem;
 }
 
-.message-group h3 {
+.message-group h2 {
   margin-bottom: 0.3rem;
+  font-size: clamp(1.4rem, 2.8vw, 1.8rem);
   color: var(--gold);
+}
+
+.more-links {
+  margin-top: 2rem;
+  color: var(--muted);
+}
+
+.center-box .breadcrumbs ol {
+  justify-content: center;
 }
 
 .message-group > p {
@@ -1285,7 +1295,7 @@ textarea[aria-invalid="true"] {
   padding: clamp(1.4rem, 5vw, 2.8rem) 1rem 2.6rem;
 }
 
-.card-stage > * {
+.card-stage > :not(.fx-canvas) {
   position: relative;
   z-index: 1;
 }
@@ -1403,6 +1413,11 @@ textarea[aria-invalid="true"] {
   flex: 1 1 auto;
   min-width: 0;
   font-size: 0.9rem;
+}
+
+.share-link-row .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .share-hint {
@@ -1584,12 +1599,22 @@ textarea[aria-invalid="true"] {
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 720px) {
+@media (max-width: 1080px) {
+  .header-inner {
+    justify-content: flex-start;
+  }
+
   .site-nav {
     width: 100%;
     justify-content: flex-start;
     gap: 0.25rem 0.8rem;
     font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .site-header {
+    position: static;
   }
 
   .header-inner {
