@@ -78,6 +78,9 @@ $siteNameEsc = e($siteName);
     <?php else: ?>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="<?= e(url('')) ?>"<?= $activeNav === 'home' ? ' class="is-active" aria-current="page"' : '' ?>>Home</a>
+        <a href="<?= e(url('templates')) ?>"<?= $activeNav === 'templates' ? ' class="is-active" aria-current="page"' : '' ?>>Templates</a>
+        <a href="<?= e(url('about')) ?>"<?= $activeNav === 'about' ? ' class="is-active" aria-current="page"' : '' ?>>About</a>
+        <a href="<?= e(url('contact')) ?>"<?= $activeNav === 'contact' ? ' class="is-active" aria-current="page"' : '' ?>>Contact</a>
         <a class="btn btn-primary btn-sm<?= $activeNav === 'create' ? ' is-active' : '' ?>" href="<?= e(url('create-greeting')) ?>">Create a Card 🎁</a>
       </nav>
     <?php endif; ?>

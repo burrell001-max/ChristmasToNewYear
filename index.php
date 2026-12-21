@@ -31,7 +31,7 @@ require INCLUDES_PATH . '/header.php';
     </div>
     <div class="cta-row">
       <a class="btn btn-primary btn-lg" href="<?= e(url('create-greeting')) ?>">Create Your Greeting Card 🎁</a>
-      <a class="btn btn-gold btn-lg" href="#templates">See the Templates ✨</a>
+      <a class="btn btn-gold btn-lg" href="<?= e(url('templates')) ?>">See the Templates ✨</a>
     </div>
     <p class="hero-note">Free • No sign-up • Your card link stays live for <?= (int) $expiryDays ?> days</p>
   </div>
@@ -87,7 +87,8 @@ require INCLUDES_PATH . '/header.php';
       <?php endforeach; ?>
     </div>
     <div class="cta-row section-cta">
-      <a class="btn btn-gold" href="<?= e(url('create-greeting')) ?>">Start Your Card Now ✨</a>
+      <a class="btn btn-ghost" href="<?= e(url('templates')) ?>">Browse all 9 templates ✨</a>
+      <a class="btn btn-gold" href="<?= e(url('create-greeting')) ?>">Start Your Card Now 🎁</a>
     </div>
   </div>
 </section>

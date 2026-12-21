@@ -22,6 +22,13 @@ $footerNote = (string) get_setting('footer_note', '');
       <p class="footer-heading">Create</p>
       <a href="<?= e(url('')) ?>">Home</a>
       <a href="<?= e(url('create-greeting')) ?>">Create a greeting card</a>
+      <a href="<?= e(url('templates')) ?>">Template gallery</a>
+    </nav>
+    <nav class="footer-nav" aria-label="Site links">
+      <p class="footer-heading">Site</p>
+      <a href="<?= e(url('about')) ?>">About</a>
+      <a href="<?= e(url('contact')) ?>">Contact</a>
+      <a href="<?= e(url('privacy')) ?>">Privacy</a>
     </nav>
   </div>
   <div class="container footer-bottom">

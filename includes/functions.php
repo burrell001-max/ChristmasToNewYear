@@ -358,13 +358,38 @@ function preview_card_html(array $template, string $wrapperClass = 'tpl-preview'
     $decor = implode(' ', array_map('e', $template['decor'] ?? []));
     $greeting = card_greeting($theme);
 
-    return '<div class="' . e($wrapperClass . ' tpl-' . $slug) . '" data-mode="' . e($theme) . '">'
+    return '<div class="' . e($wrapperClass . ' tpl-' . $slug) . '">'
         . '<div class="preview-card">'
         . '<p class="preview-decor" aria-hidden="true">' . $decor . '</p>'
         . '<p class="preview-greeting">' . e($greeting) . '</p>'
         . '<p class="preview-names">To someone special, from you ✨</p>'
         . '</div>'
         . '</div>';
+}
+
+/**
+ * Share buttons for a card link: WhatsApp, Facebook, X, Email, native share and copy.
+ * $copySelector is the CSS selector of the element that holds the link text.
+ */
+function share_buttons_html(string $shareUrl, string $shareText, string $copySelector = '#card-url', string $title = ''): string
+{
+    $u = rawurlencode($shareUrl);
+    $t = rawurlencode($shareText);
+    $subject = rawurlencode($title !== '' ? $title : $shareText);
+    $body = rawurlencode($shareText . "\n\n" . $shareUrl);
+
+    $html = '<div class="share-buttons">';
+    $html .= '<button type="button" class="share-btn" data-share-native data-title="' . e($title) . '" data-text="' . e($shareText) . '" data-url="' . e($shareUrl) . '">📲 Share</button>';
+    $html .= '<a class="share-btn" href="https://wa.me/?text=' . $t . '%20' . $u . '" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>';
+    $html .= '<a class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u=' . $u . '" target="_blank" rel="noopener noreferrer">👍 Facebook</a>';
+    $html .= '<a class="share-btn" href="https://twitter.com/intent/tweet?text=' . $t . '&amp;url=' . $u . '" target="_blank" rel="noopener noreferrer">𝕏 Post</a>';
+    $html .= '<a class="share-btn" href="mailto:?subject=' . $subject . '&amp;body=' . $body . '">✉️ Email</a>';
+    if ($copySelector !== '') {
+        $html .= '<button type="button" class="share-btn" data-copy="' . e($copySelector) . '">🔗 Copy link</button>';
+    }
+    $html .= '</div>';
+
+    return $html;
 }
 
 /* -------------------------------------------------------------------------

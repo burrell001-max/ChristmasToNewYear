@@ -75,8 +75,12 @@ require INCLUDES_PATH . '/header.php';
         <input type="text" id="card-url" class="share-url" value="<?= e($cardUrl) ?>" readonly>
         <button type="button" class="btn btn-gold btn-sm" data-copy="#card-url">Copy link</button>
       </div>
+      <p class="share-label">Or send it with one tap:</p>
+      <?= share_buttons_html($cardUrl, 'I made you a holiday card! 🎄🎆', '#card-url', $greeting . ', ' . $recipient . '!') ?>
       <p class="share-hint">This card stays live until <?= e($expiresAt->format('F j, Y')) ?>. 🔗</p>
     </section>
+  <?php else: ?>
+    <input type="hidden" id="card-url" value="<?= e($cardUrl) ?>">
   <?php endif; ?>
 
   <article class="greeting-card" aria-labelledby="card-title">
@@ -92,6 +96,13 @@ require INCLUDES_PATH . '/header.php';
     <a class="btn btn-gold" href="<?= e(url('create-greeting')) ?>">Create your own card 🎁</a>
     <a class="btn btn-ghost" href="<?= e(url('')) ?>">Back to home 🎄</a>
   </div>
+
+  <?php if (!$justCreated): ?>
+    <section class="share-panel" aria-label="Share this card">
+      <p class="share-title">Share this card 💌</p>
+      <?= share_buttons_html($cardUrl, 'A holiday card from ' . $sender . ' for you 💌', '#card-url', $greeting . ', ' . $recipient . '!') ?>
+    </section>
+  <?php endif; ?>
 </div>
 
 <?php require INCLUDES_PATH . '/footer.php'; ?>
