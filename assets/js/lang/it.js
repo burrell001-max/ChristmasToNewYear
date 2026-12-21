@@ -451,6 +451,8 @@
         'card.copied': '✅ Copiato!',
         'card.oneTap': 'Oppure invialo con un tocco:',
         'card.shareNative': '📲 Condividi',
+        'card.sharePost': '𝕏 Pubblica',
+        'card.shareEmail': '✉️ Email',
         'card.shareNote': "L'intero biglietto è dentro questo link, quindi il link resta lungo. Condividi esattamente questo link affinché il biglietto si apra allo stesso modo per tutti.",
         'card.shareHint': 'Questo biglietto resta attivo fino al {date}. 🔗',
         'card.shareTextCreated': "Ti ho fatto un biglietto d'auguri! 🎄🎆",

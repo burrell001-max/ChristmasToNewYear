@@ -473,6 +473,8 @@
         'card.copied': '✅ Copié !',
         'card.oneTap': 'Ou envoyez-la en un clic :',
         'card.shareNative': '📲 Partager',
+        'card.sharePost': '𝕏 Publier',
+        'card.shareEmail': '✉️ E-mail',
         'card.shareNote': "Toute la carte se trouve dans ce lien, c'est pourquoi il est long. Partagez exactement ce lien pour que la carte s'ouvre de la même façon pour tout le monde.",
         'card.shareHint': "Cette carte reste active jusqu'au {date}. 🔗",
         'card.shareTextCreated': "Je t'ai fait une carte de fête ! 🎄🎆",

@@ -469,6 +469,8 @@
         'card.copied': '✅ Copiado!',
         'card.oneTap': 'Ou envie com um toque:',
         'card.shareNative': '📲 Compartilhar',
+        'card.sharePost': '𝕏 Postar',
+        'card.shareEmail': '✉️ E-mail',
         'card.shareNote': 'O cartão inteiro está dentro deste link, por isso ele é longo. Compartilhe exatamente este link para que o cartão abra do mesmo jeito para todos.',
         'card.shareHint': 'Este cartão fica ativo até {date}. 🔗',
         'card.shareTextCreated': 'Fiz um cartão de festas para você! 🎄🎆',

@@ -476,6 +476,8 @@
         'card.copied': '✅ Copied!',
         'card.oneTap': 'Or send it with one tap:',
         'card.shareNative': '📲 Share',
+        'card.sharePost': '𝕏 Post',
+        'card.shareEmail': '✉️ Email',
         'card.shareNote': 'The whole card is inside this link, so the link stays long. Share this exact link so the card opens the same way for everyone.',
         'card.shareHint': 'This card stays live until {date}. 🔗',
         'card.shareTextCreated': 'I made you a holiday card! 🎄🎆',

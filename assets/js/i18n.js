@@ -80,7 +80,9 @@
                     val = rawLookup(DEFAULT_LANG, key + '.other');
                 }
             }
-        } else {
+        }
+        // A key with {n} but no plural forms (for example gift.announceProgress).
+        if (val === undefined) {
             val = rawLookup(lang, key);
             if (val === undefined && lang !== DEFAULT_LANG) {
                 val = rawLookup(DEFAULT_LANG, key);

@@ -822,8 +822,8 @@
 
         addLink('https://wa.me/?text=' + encodedText + '%20' + encodedUrl, '💬 WhatsApp', true);
         addLink('https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl, '👍 Facebook', true);
-        addLink('https://twitter.com/intent/tweet?text=' + encodedText + '&url=' + encodedUrl, '𝕏 Post', true);
-        addLink('mailto:?subject=' + encodedSubject + '&body=' + encodedBody, '✉️ Email', false);
+        addLink('https://twitter.com/intent/tweet?text=' + encodedText + '&url=' + encodedUrl, t('card.sharePost', null, '𝕏 Post'), true);
+        addLink('mailto:?subject=' + encodedSubject + '&body=' + encodedBody, t('card.shareEmail', null, '✉️ Email'), false);
 
         section.appendChild(buttons);
 
@@ -1006,6 +1006,26 @@
             }
         }
 
+        /** Screen-reader message for the current gift state, in the current language. */
+        function currentAnnouncement() {
+            if (opened) {
+                return t('gift.announceOpened', null, 'Gift opened! Your card is ready.');
+            }
+            if (taps > 0) {
+                var left = TAPS_NEEDED - taps;
+                var leftText = t('gift.moreTap', { n: left }, left + (left === 1 ? ' more tap' : ' more taps'));
+                return t('gift.announceProgress', { n: taps, total: TAPS_NEEDED, leftText: leftText },
+                    'Tap ' + taps + ' of ' + TAPS_NEEDED + '. ' + leftText + ' to open your gift.');
+            }
+            return t('gift.announceWaiting', null, 'A gift is waiting. Tap the gift box to open your card.');
+        }
+
+        window.addEventListener('ctny:langchange', function () {
+            if (!gate.hidden) {
+                announce(currentAnnouncement());
+            }
+        });
+
         function paintDots() {
             Array.prototype.forEach.call(dots, function (dot, i) {
                 dot.classList.toggle('is-on', opened || i < taps);
@@ -1036,7 +1056,7 @@
             gate.classList.add('is-open');
             box.classList.add('gift-open');
             box.setAttribute('aria-disabled', 'true');
-            announce(t('gift.announceOpened', null, 'Gift opened! Your card is ready.'));
+            announce(currentAnnouncement());
             timer = window.setTimeout(finishReveal, noMotion ? 0 : 620);
         }
 
@@ -1059,10 +1079,7 @@
             void box.offsetWidth; // restart the CSS animation
             box.classList.add('shake-' + taps);
             paintDots();
-            var left = TAPS_NEEDED - taps;
-            var leftText = t('gift.moreTap', { n: left }, left + (left === 1 ? ' more tap' : ' more taps'));
-            announce(t('gift.announceProgress', { n: taps, total: TAPS_NEEDED, leftText: leftText },
-                'Tap ' + taps + ' of ' + TAPS_NEEDED + '. ' + leftText + ' to open your gift.'));
+            announce(currentAnnouncement());
         });
 
         if (skip) {
@@ -1080,7 +1097,7 @@
         // Hide the card only now that the script is running; the gift covers it.
         stage.classList.add('gift-locked');
         gate.hidden = false;
-        announce(t('gift.announceWaiting', null, 'A gift is waiting. Tap the gift box to open your card.'));
+        announce(currentAnnouncement());
     }
 
     function initCardPage() {

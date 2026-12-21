@@ -475,6 +475,8 @@
         'card.copied': '✅ Gekopieerd!',
         'card.oneTap': 'Of verstuur hem met één tik:',
         'card.shareNative': '📲 Delen',
+        'card.sharePost': '𝕏 Posten',
+        'card.shareEmail': '✉️ E-mail',
         'card.shareNote': 'De hele kaart zit in deze link, daarom is de link zo lang. Deel precies deze link zodat de kaart voor iedereen hetzelfde opent.',
         'card.shareHint': 'Deze kaart blijft geldig tot {date}. 🔗',
         'card.shareTextCreated': 'Ik heb een feestkaart voor je gemaakt! 🎄🎆',

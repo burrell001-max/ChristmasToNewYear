@@ -468,6 +468,8 @@
         'card.copied': '✅ ¡Copiado!',
         'card.oneTap': 'O envíala con un toque:',
         'card.shareNative': '📲 Compartir',
+        'card.sharePost': '𝕏 Publicar',
+        'card.shareEmail': '✉️ Correo',
         'card.shareNote': 'Toda la tarjeta va dentro de este enlace, por eso el enlace es tan largo. Comparte este enlace exacto para que la tarjeta se abra igual para todos.',
         'card.shareHint': 'Esta tarjeta funciona hasta el {date}. 🔗',
         'card.shareTextCreated': '¡Te he hecho una tarjeta navideña! 🎄🎆',
