@@ -51,7 +51,7 @@ The countdown on the home page and the card page uses the visitor's local time z
 
 The site has a language dropdown in the header of every page, including the card page. Languages: English (default), Español, Français, Deutsch, Português, Italiano and Nederlands.
 
-- `assets/js/i18n.js` — reads the saved language from `localStorage` (`ctny_lang`), swaps text for the matching dictionary with `textContent`, updates `placeholder`, `aria-label` and `title` attributes, sets `<html lang>`, and fires a `ctny:langchange` event. A missing key falls back to English. English text stays in the HTML, so the site still works when JavaScript is off.
+- `assets/js/i18n.js` — reads the saved language from `localStorage` (`ctny_lang`), loads that language file on demand (`assets/js/lang/<code>.js`), swaps text for the matching dictionary with `textContent`, updates `placeholder`, `aria-label` and `title` attributes, sets `<html lang>`, and fires a `ctny:langchange` event. Pages load only `en.js` with the HTML; the selected language file is added when the visitor picks a language. A missing key or a failed file load falls back to English. English text stays in the HTML, so the site still works when JavaScript is off.
 - `assets/js/lang/{en,es,fr,de,pt,it,nl}.js` — one dictionary per language. Every non-English file has the same keys as `en.js`.
 - Markup uses `data-i18n="key"` for text, and `data-i18n-placeholder`, `data-i18n-aria`, `data-i18n-title` for attributes.
 - Countdown text and card greetings use `CTNY_I18N.t()` with `Intl.PluralRules` for plural forms.

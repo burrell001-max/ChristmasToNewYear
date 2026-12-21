@@ -10,6 +10,7 @@
         'header.language': 'Taal',
         'brand.home': 'ChristmasToNewYear startpagina',
         'nav.mainAria': 'Hoofdnavigatie',
+        'nav.menu': 'Menu',
         'nav.home': 'Home',
         'nav.christmasCards': 'Kerstkaarten',
         'nav.newYearCards': 'Nieuwjaarskaarten',

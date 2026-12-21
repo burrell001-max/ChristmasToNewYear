@@ -7,6 +7,7 @@
         'header.language': 'Lingua',
         'brand.home': 'Pagina iniziale di ChristmasToNewYear',
         'nav.mainAria': 'Navigazione principale',
+        'nav.menu': 'Menu',
         'nav.home': 'Home',
         'nav.christmasCards': 'Biglietti di Natale',
         'nav.newYearCards': 'Biglietti per il nuovo anno',

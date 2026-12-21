@@ -551,6 +551,34 @@ a:not(.btn):hover {
   white-space: nowrap;
 }
 
+/* Menu button: shown on small screens only (see the 1023px media query) */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nav-toggle:hover,
+.nav-toggle:focus {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.nav-toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .brand-emoji {
   font-size: 0.95em;
 }
@@ -2084,6 +2112,68 @@ textarea[aria-invalid="true"] {
   .site-nav .nav-sponsored {
     flex: 0 0 auto;
     white-space: nowrap;
+  }
+}
+
+/* Phones and tablets: the links sit in a dropdown panel behind the ☰ button,
+   so they never need sideways scrolling. The language dropdown stays in the
+   header next to the button. */
+@media (max-width: 1023px) {
+  .lang-switcher {
+    order: 2;
+  }
+
+  .header-cta {
+    order: 3;
+    margin-left: 0;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    order: 4;
+    margin-left: auto;
+  }
+
+  .site-nav {
+    order: 5;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin-left: 0;
+    gap: 0.1rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border);
+    overflow: visible;
+  }
+
+  .site-nav.is-open {
+    display: flex;
+    max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+  }
+
+  .site-nav a:not(.btn),
+  .site-nav .nav-sponsored {
+    flex: 0 0 auto;
+    white-space: normal;
+  }
+
+  .site-nav a:not(.btn) {
+    padding: 0.6rem 0.2rem;
+    border-bottom: 0;
+  }
+
+  .site-nav a:not(.btn):hover,
+  .site-nav a:not(.btn).is-active {
+    border-bottom: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .site-nav .nav-sponsored {
+    padding: 0.6rem 0.2rem;
   }
 }
 

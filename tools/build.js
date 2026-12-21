@@ -317,7 +317,8 @@ function headerHtml(opts) {
 
         inner = brand + '\n      ' + langSwitcherHtml() + '\n' +
             `      <a class="btn btn-primary btn-sm header-cta${activeNav === 'create' ? ' is-active' : ''}" href="${esc(href('create-greeting'))}" data-i18n="header.createCard">Create a Card 🎁</a>\n` +
-            '      <nav class="site-nav" aria-label="Main navigation" data-i18n-aria="nav.mainAria">\n' +
+            '      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" data-i18n-aria="nav.menu"><span aria-hidden="true">☰</span></button>\n' +
+            '      <nav class="site-nav" id="site-nav" aria-label="Main navigation" data-i18n-aria="nav.mainAria">\n' +
             `        ${links}${sponsored}\n` +
             '      </nav>';
     }
@@ -348,8 +349,9 @@ function footerHtml() {
     const footerSponsor = footerSponsorLine !== ''
         ? `\n      <p class="footer-sponsor">${footerSponsorLine}</p>`
         : '';
-    const langScripts = ['en', 'es', 'fr', 'de', 'pt', 'it', 'nl']
-        .map((code) => `<script src="${esc(asset('assets/js/lang/' + code + '.js'))}" defer></script>`).join('\n');
+    // Only English loads with the page. i18n.js loads the selected language
+    // file when it is needed (on first visit or when the visitor switches).
+    const langScripts = `<script src="${esc(asset('assets/js/lang/en.js'))}" defer></script>`;
 
     return `</main>
 

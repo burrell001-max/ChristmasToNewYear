@@ -11,6 +11,7 @@
         'header.language': 'Language',
         'brand.home': 'ChristmasToNewYear home',
         'nav.mainAria': 'Main navigation',
+        'nav.menu': 'Menu',
         'nav.home': 'Home',
         'nav.christmasCards': 'Christmas Cards',
         'nav.newYearCards': 'New Year Cards',

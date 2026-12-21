@@ -25,6 +25,58 @@
 
     var current = DEFAULT_LANG;
     var messageOrigins = null;
+    var domReady = false;
+    var waiters = {};
+
+    // Path of the lang/ folder, taken from this script's own URL
+    // (for example https://example.com/ChristmasToNewYear/assets/js/i18n.js).
+    function langBase() {
+        var src = document.currentScript && document.currentScript.src;
+        if (!src) {
+            var found = document.querySelector('script[src*="i18n.js"]');
+            src = found ? found.src : '';
+        }
+        return src ? src.replace(/i18n\.js(?:[?#].*)?$/, 'lang/') : 'assets/js/lang/';
+    }
+    var LANG_BASE = langBase();
+
+    function registered(code) {
+        return has(window.CTNY_LANG || {}, code);
+    }
+
+    /** Load assets/js/lang/<code>.js once and call back when it is ready. */
+    function loadLanguage(code, callback) {
+        if (code === DEFAULT_LANG || registered(code)) {
+            if (callback) {
+                callback(true);
+            }
+            return;
+        }
+        if (waiters[code]) {
+            if (callback) {
+                waiters[code].push(callback);
+            }
+            return;
+        }
+        waiters[code] = callback ? [callback] : [];
+        var script = document.createElement('script');
+        script.src = LANG_BASE + code + '.js';
+        script.async = true;
+        function finish(ok) {
+            var list = waiters[code] || [];
+            delete waiters[code];
+            for (var i = 0; i < list.length; i++) {
+                list[i](ok);
+            }
+        }
+        script.onload = function () {
+            finish(true);
+        };
+        script.onerror = function () {
+            finish(false);
+        };
+        (document.head || document.documentElement).appendChild(script);
+    }
 
     function dict(code) {
         return (window.CTNY_LANG && window.CTNY_LANG[code]) || {};
@@ -233,7 +285,18 @@
         try {
             window.localStorage.setItem(STORAGE_KEY, lang);
         } catch (err) { /* private mode */ }
-        applyLang(lang);
+        current = lang;
+        if (registered(lang)) {
+            applyLang(lang);
+            return;
+        }
+        // The page stays in English until the language file arrives. If the
+        // file fails to load, English text remains as the fallback.
+        loadLanguage(lang, function (ok) {
+            if (current === lang) {
+                applyLang(lang);
+            }
+        });
     }
 
     function getLang() {
@@ -241,12 +304,21 @@
     }
 
     function init() {
+        domReady = true;
         Array.prototype.forEach.call(document.querySelectorAll('[data-lang-select]'), function (sel) {
             sel.addEventListener('change', function () {
                 setLang(sel.value);
             });
         });
-        applyLang(current);
+        if (registered(current)) {
+            applyLang(current);
+        } else {
+            loadLanguage(current, function () {
+                if (registered(current)) {
+                    applyLang(current);
+                }
+            });
+        }
     }
 
     window.CTNY_I18N = {
@@ -265,6 +337,11 @@
         }
     } catch (err) { /* private mode */ }
     current = saved;
+
+    // Start loading the saved language file right away, before DOMContentLoaded.
+    if (current !== DEFAULT_LANG) {
+        loadLanguage(current, null);
+    }
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);

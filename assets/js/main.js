@@ -1252,10 +1252,76 @@
     }
 
     /* ------------------------------------------------------------------ */
+    /* Menu button (small screens)                                        */
+    /* ------------------------------------------------------------------ */
+
+    function initNavToggle() {
+        var toggle = document.querySelector('.nav-toggle');
+        var nav = document.getElementById('site-nav');
+        if (!toggle || !nav) {
+            return;
+        }
+
+        function setOpen(open) {
+            if (open) {
+                nav.classList.add('is-open');
+            } else {
+                nav.classList.remove('is-open');
+            }
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        toggle.addEventListener('click', function () {
+            setOpen(!nav.classList.contains('is-open'));
+        });
+
+        // A tap on a menu link closes the panel.
+        nav.addEventListener('click', function (event) {
+            if (event.target.closest && event.target.closest('a')) {
+                setOpen(false);
+            }
+        });
+
+        // Close the menu after a tap on a link, or on a tap outside the header.
+        document.addEventListener('click', function (event) {
+            if (!nav.classList.contains('is-open')) {
+                return;
+            }
+            if (toggle.contains(event.target) || nav.contains(event.target)) {
+                return;
+            }
+            setOpen(false);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if ((event.key === 'Escape' || event.key === 'Esc') && nav.classList.contains('is-open')) {
+                setOpen(false);
+                toggle.focus();
+            }
+        });
+
+        // Back on a wide screen the links are always visible, so reset the state.
+        if (window.matchMedia) {
+            var mq = window.matchMedia('(max-width: 1023px)');
+            var onChange = function (event) {
+                if (!event.matches) {
+                    setOpen(false);
+                }
+            };
+            if (mq.addEventListener) {
+                mq.addEventListener('change', onChange);
+            } else if (mq.addListener) {
+                mq.addListener(onChange);
+            }
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
     /* Boot                                                               */
     /* ------------------------------------------------------------------ */
 
     function init() {
+        initNavToggle();
         initCreateForm();   // prefill and form handler (also sets data-initial-mode)
         initCardPage();     // render card + canvases before initFx()
         initCardHashChange();

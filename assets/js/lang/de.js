@@ -8,6 +8,7 @@
         'header.language': 'Sprache',
         'brand.home': 'ChristmasToNewYear Startseite',
         'nav.mainAria': 'Hauptnavigation',
+        'nav.menu': 'Menü',
         'nav.home': 'Start',
         'nav.christmasCards': 'Weihnachtskarten',
         'nav.newYearCards': 'Neujahrskarten',
