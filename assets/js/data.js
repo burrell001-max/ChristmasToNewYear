@@ -360,10 +360,25 @@
     /* The heading and the days box always use the same remaining time.   */
     /* ------------------------------------------------------------------ */
 
-    function countdownLabel(phase, total) {
+    function countdownLabel(phase, total, t) {
         var isChristmas = phase === 'christmas';
         var prefix = isChristmas ? '🎄 ' : '🎆 ';
         var name = isChristmas ? 'Christmas' : 'the New Year';
+        var keyBase = isChristmas ? 'christmas' : 'newyear';
+
+        // t(key, {n}) comes from assets/js/i18n.js when a language is active.
+        if (typeof t === 'function') {
+            if (total >= 86400) {
+                return t('countdown.' + keyBase + '.days', { n: Math.floor(total / 86400) });
+            }
+            if (total >= 3600) {
+                return t('countdown.' + keyBase + '.hours', { n: Math.floor(total / 3600) });
+            }
+            if (total >= 60) {
+                return t('countdown.' + keyBase + '.minutes', { n: Math.floor(total / 60) });
+            }
+            return t('countdown.' + keyBase + '.almost');
+        }
 
         function unit(n, word) {
             return n + ' ' + word + (n === 1 ? '' : 's');
@@ -384,7 +399,7 @@
         return new Date(y, month, day, 0, 0, 0, 0);
     }
 
-    function computeCountdown(mode, now) {
+    function computeCountdown(mode, now, t) {
         now = now || new Date();
         var y = now.getFullYear();
         var christmas = mkDate(y, 11, 25);
@@ -392,11 +407,13 @@
         var phase = 'christmas';
         var target = null;
         var celebrateLabel = null;
+        var celebrateKey = 'newyear';
 
         if (mode === 'christmas') {
             if (now >= christmas && now < mkDate(y, 11, 26)) {
                 phase = 'celebrate';
                 celebrateLabel = '🎄 Merry Christmas! ✨';
+                celebrateKey = 'christmas';
             } else if (now < christmas) {
                 target = christmas;
             } else {
@@ -431,7 +448,7 @@
         if (phase === 'celebrate') {
             return {
                 celebrate: true,
-                label: celebrateLabel,
+                label: typeof t === 'function' ? t('countdown.' + celebrateKey + '.celebrate') : celebrateLabel,
                 parts: { days: 0, hours: 0, minutes: 0, seconds: 0 }
             };
         }
@@ -440,7 +457,7 @@
 
         return {
             celebrate: false,
-            label: countdownLabel(phase, total),
+            label: countdownLabel(phase, total, t),
             parts: {
                 days: Math.floor(total / 86400),
                 hours: Math.floor((total % 86400) / 3600),

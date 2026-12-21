@@ -488,14 +488,65 @@ a:not(.btn):hover {
   color: var(--gold);
 }
 
-/* Header order on wide screens: brand | nav links | Create button */
+/* Header order on wide screens: brand | nav links | language | Create button */
 .site-nav {
   order: 2;
   margin-left: auto;
 }
 
-.header-cta {
+/* Language switcher */
+.lang-switcher {
   order: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.lang-globe {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.lang-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.32rem 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 9.5rem;
+}
+
+.lang-select:hover,
+.lang-select:focus {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.lang-select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.lang-select option {
+  color: #111;
+  background: #fff;
+}
+
+/* Hidden message cards (untranslated items in a localized view) */
+.message-card[hidden] {
+  display: none !important;
+}
+
+.header-cta {
+  order: 4;
   flex: 0 0 auto;
   white-space: nowrap;
 }
@@ -2002,13 +2053,17 @@ textarea[aria-invalid="true"] {
     gap: 0.45rem 0.75rem;
   }
 
-  .header-cta {
+  .lang-switcher {
     order: 2;
+  }
+
+  .header-cta {
+    order: 3;
     margin-left: auto;
   }
 
   .site-nav {
-    order: 3;
+    order: 4;
     width: 100%;
     margin-left: 0;
     flex-wrap: nowrap;
@@ -2073,6 +2128,16 @@ textarea[aria-invalid="true"] {
   .header-cta {
     padding: 0.4rem 0.8rem;
     font-size: 0.82rem;
+  }
+
+  .lang-select {
+    max-width: 7rem;
+    padding: 0.28rem 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .lang-globe {
+    font-size: 0.9rem;
   }
 
   .site-nav {

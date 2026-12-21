@@ -16,6 +16,23 @@
     var JUST_CREATED_KEY = 'ctny_just_created';
 
     /* ------------------------------------------------------------------ */
+    /* Translation helper (falls back to the English text in the call)    */
+    /* ------------------------------------------------------------------ */
+
+    function t(key, params, fallback) {
+        if (window.CTNY_I18N && typeof window.CTNY_I18N.t === 'function') {
+            return window.CTNY_I18N.t(key, params, fallback);
+        }
+        var text = fallback !== undefined ? String(fallback) : key;
+        if (params) {
+            text = text.replace(/\{(\w+)\}/g, function (match, name) {
+                return params[name] !== undefined && params[name] !== null ? String(params[name]) : match;
+            });
+        }
+        return text;
+    }
+
+    /* ------------------------------------------------------------------ */
     /* Small helpers                                                      */
     /* ------------------------------------------------------------------ */
 
@@ -62,7 +79,7 @@
         function render() {
             var now = new Date();
             Array.prototype.forEach.call(nodes, function (el) {
-                var result = data.computeCountdown(el.getAttribute('data-mode') || 'site', now);
+                var result = data.computeCountdown(el.getAttribute('data-mode') || 'site', now, t);
                 var label = el.querySelector('[data-countdown-label]');
                 var units = el.querySelector('[data-countdown-units]');
                 if (label) {
@@ -85,6 +102,7 @@
             });
         }
 
+        window.addEventListener('ctny:langchange', render);
         render();
         window.setInterval(render, 1000);
     }
@@ -424,7 +442,7 @@
             var original = btn.getAttribute('data-label') || btn.textContent;
             btn.setAttribute('data-label', original);
             function done() {
-                btn.textContent = '✅ Copied!';
+                btn.textContent = t('card.copied', null, '✅ Copied!');
                 window.setTimeout(function () {
                     btn.textContent = original;
                 }, 2000);
@@ -565,6 +583,12 @@
 
     function formatDate(ms) {
         var d = new Date(ms);
+        var lang = (window.CTNY_I18N && window.CTNY_I18N.getLang) ? window.CTNY_I18N.getLang() : 'en';
+        try {
+            if (window.Intl && window.Intl.DateTimeFormat) {
+                return new window.Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric' }).format(d);
+            }
+        } catch (err) { /* old browser */ }
         var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
             'August', 'September', 'October', 'November', 'December'];
         return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
@@ -643,7 +667,7 @@
 
             var honeypot = form.querySelector('[name="website"]');
             if (honeypot && honeypot.value !== '') {
-                fieldErrors.form = 'Something went wrong. Please try again.';
+                fieldErrors.form = t('error.formGeneric', null, 'Something went wrong. Please try again.');
                 setFieldErrors(form, fieldErrors);
                 return;
             }
@@ -655,24 +679,24 @@
             var message = cleanText(messageField.value, true);
 
             if (!tpl) {
-                fieldErrors.template = 'Please pick a template.';
+                fieldErrors.template = t('error.template', null, 'Please pick a template.');
             }
             if (recipient === '') {
-                fieldErrors.recipient_name = 'Please add the name of the person you are sending the card to.';
+                fieldErrors.recipient_name = t('error.recipientRequired', null, 'Please add the name of the person you are sending the card to.');
             } else if (textLen(recipient) > 40) {
-                fieldErrors.recipient_name = 'Please keep the name to 40 characters or fewer.';
+                fieldErrors.recipient_name = t('error.recipientLong', null, 'Please keep the name to 40 characters or fewer.');
             }
             if (sender === '') {
-                fieldErrors.sender_name = 'Please add your name.';
+                fieldErrors.sender_name = t('error.senderRequired', null, 'Please add your name.');
             } else if (textLen(sender) > 40) {
-                fieldErrors.sender_name = 'Please keep your name to 40 characters or fewer.';
+                fieldErrors.sender_name = t('error.senderLong', null, 'Please keep your name to 40 characters or fewer.');
             }
             if (message === '') {
-                fieldErrors.message = 'Please write a short holiday message.';
+                fieldErrors.message = t('error.messageRequired', null, 'Please write a short holiday message.');
             } else if (textLen(message) < 5) {
-                fieldErrors.message = 'Please write at least 5 characters.';
+                fieldErrors.message = t('error.messageShort', null, 'Please write at least 5 characters.');
             } else if (textLen(message) > 600) {
-                fieldErrors.message = 'Please keep your message to 600 characters or fewer.';
+                fieldErrors.message = t('error.messageLong', null, 'Please keep your message to 600 characters or fewer.');
             }
 
             var payload = null;
@@ -687,7 +711,7 @@
                 };
                 var encoded = b64urlEncode(JSON.stringify(payload));
                 if (!encoded) {
-                    fieldErrors.form = 'We could not create your card link. Please try again.';
+                    fieldErrors.form = t('error.linkFailed', null, 'We could not create your card link. Please try again.');
                 } else {
                     try {
                         sessionStorage.setItem(JUST_CREATED_KEY, '1');
@@ -726,11 +750,13 @@
     function buildSharePanel(options) {
         var section = document.createElement('section');
         section.className = 'share-panel';
-        section.setAttribute('aria-label', options.justCreated ? 'Share your card' : 'Share this card');
+        section.setAttribute('aria-label', t(options.justCreated ? 'card.shareNewAria' : 'card.shareAria', null,
+            options.justCreated ? 'Share your card' : 'Share this card'));
 
         var title = document.createElement('p');
         title.className = 'share-title';
-        title.textContent = options.justCreated ? '🎉 Your card is ready! Share this link:' : 'Share this card 💌';
+        title.textContent = t(options.justCreated ? 'card.readyTitle' : 'card.shareTitle', null,
+            options.justCreated ? '🎉 Your card is ready! Share this link:' : 'Share this card 💌');
         section.appendChild(title);
 
         var row = document.createElement('div');
@@ -738,7 +764,7 @@
         var label = document.createElement('label');
         label.className = 'sr-only';
         label.setAttribute('for', 'card-url');
-        label.textContent = 'Your card link';
+        label.textContent = t('card.linkLabel', null, 'Your card link');
         row.appendChild(label);
 
         var input = document.createElement('input');
@@ -753,13 +779,13 @@
         copyBtn.type = 'button';
         copyBtn.className = 'btn btn-gold btn-sm';
         copyBtn.setAttribute('data-copy', '#card-url');
-        copyBtn.textContent = 'Copy link';
+        copyBtn.textContent = t('card.copy', null, 'Copy link');
         row.appendChild(copyBtn);
         section.appendChild(row);
 
         var shareLabel = document.createElement('p');
         shareLabel.className = 'share-label';
-        shareLabel.textContent = 'Or send it with one tap:';
+        shareLabel.textContent = t('card.oneTap', null, 'Or send it with one tap:');
         section.appendChild(shareLabel);
 
         var buttons = document.createElement('div');
@@ -778,7 +804,7 @@
             nativeBtn.setAttribute('data-title', options.title);
             nativeBtn.setAttribute('data-text', options.text);
             nativeBtn.setAttribute('data-url', options.url);
-            nativeBtn.textContent = '📲 Share';
+            nativeBtn.textContent = t('card.shareNative', null, '📲 Share');
             buttons.appendChild(nativeBtn);
         }
 
@@ -808,7 +834,7 @@
 
         var note = document.createElement('p');
         note.className = 'share-note';
-        note.textContent = 'The whole card is inside this link, so the link stays long. Share this exact link so the card opens the same way for everyone.';
+        note.textContent = t('card.shareNote', null, 'The whole card is inside this link, so the link stays long. Share this exact link so the card opens the same way for everyone.');
         section.appendChild(note);
 
         return section;
@@ -831,26 +857,75 @@
         }
     }
 
-    function renderCard(card, justCreated) {
+    var lastCard = null;
+
+    function cardShareHint(card) {
+        return t('card.shareHint', { date: formatDate(card.expiresAt) },
+            'This card stays live until ' + formatDate(card.expiresAt) + '. 🔗');
+    }
+
+    /** Update the card page text and share panel for the current language. */
+    function applyCardTexts(card, justCreated) {
         var stage = document.getElementById('card-stage');
+        if (!stage) {
+            return;
+        }
         var tpl = card.template;
         var theme = card.theme;
-        var greeting = data.cardGreeting(theme);
-
-        document.body.className = 'page-card tpl-' + tpl.slug;
-        document.body.setAttribute('data-theme', theme);
-        setMeta('meta[name="theme-color"]', theme === 'christmas' ? '#0d2818' : '#070b1f');
-
-        var pageTitle = 'A holiday card for ' + card.recipient + ' from ' + card.sender + ' 🎄 | ' + data.SITE.name;
-        var pageDescription = 'Open your personalized ' +
-            (theme === 'newyear' ? 'New Year' : (theme === 'combined' ? 'Christmas and New Year' : 'Christmas')) +
-            ' card from ' + card.sender + '. Create and send your own free animated card in under a minute.';
+        var greeting = t('greeting.' + theme, null, data.cardGreeting(theme));
+        var tplName = t('template.' + tpl.slug + '.name', null, tpl.name);
+        var pageTitle = t('card.pageTitle', { recipient: card.recipient, sender: card.sender },
+            'A holiday card for ' + card.recipient + ' from ' + card.sender + ' 🎄') + ' | ' + data.SITE.name;
+        var season = t('card.season.' + theme, null,
+            theme === 'newyear' ? 'New Year' : (theme === 'combined' ? 'Christmas and New Year' : 'Christmas'));
+        var pageDescription = t('card.pageDesc', { season: season, sender: card.sender },
+            'Open your personalized ' + season + ' card from ' + card.sender + '. Create and send your own free animated card in under a minute.');
         document.title = pageTitle;
         setMeta('meta[name="description"]', pageDescription);
         setMeta('meta[property="og:title"]', pageTitle);
         setMeta('meta[property="og:description"]', pageDescription);
         setMeta('meta[name="twitter:title"]', pageTitle);
         setMeta('meta[name="twitter:description"]', pageDescription);
+
+        var eyebrow = document.getElementById('card-eyebrow');
+        if (eyebrow) {
+            eyebrow.textContent = tplName + ' ' + tpl.emoji;
+        }
+        var greetingEl = document.getElementById('card-greeting');
+        if (greetingEl) {
+            greetingEl.textContent = greeting;
+        }
+
+        var shareText = justCreated
+            ? t('card.shareTextCreated', null, 'I made you a holiday card! 🎄🎆')
+            : t('card.shareTextFrom', { sender: card.sender }, 'A holiday card from ' + card.sender + ' for you 💌');
+        var panel = buildSharePanel({
+            url: window.location.href,
+            title: greeting + ', ' + card.recipient + '!',
+            text: shareText,
+            justCreated: justCreated,
+            hint: cardShareHint(card)
+        });
+        var oldPanel = stage.querySelector('.share-panel');
+        if (oldPanel) {
+            oldPanel.parentNode.replaceChild(panel, oldPanel);
+        } else if (justCreated) {
+            stage.insertBefore(panel, stage.querySelector('.greeting-card'));
+        } else {
+            stage.appendChild(panel);
+        }
+    }
+
+    function renderCard(card, justCreated) {
+        var stage = document.getElementById('card-stage');
+        var tpl = card.template;
+        var theme = card.theme;
+        var greeting = t('greeting.' + theme, null, data.cardGreeting(theme));
+        var tplName = t('template.' + tpl.slug + '.name', null, tpl.name);
+
+        document.body.className = 'page-card tpl-' + tpl.slug;
+        document.body.setAttribute('data-theme', theme);
+        setMeta('meta[name="theme-color"]', theme === 'christmas' ? '#0d2818' : '#070b1f');
 
         // Canvas layers sit behind the card (snow for Christmas, fireworks for New Year).
         var hasSnow = theme === 'christmas' || theme === 'combined';
@@ -874,7 +949,7 @@
 
         // Card text: always textContent, never innerHTML.
         document.getElementById('card-decor').textContent = tpl.decor.join(' ');
-        document.getElementById('card-eyebrow').textContent = tpl.name + ' ' + tpl.emoji;
+        document.getElementById('card-eyebrow').textContent = tplName + ' ' + tpl.emoji;
         document.getElementById('card-greeting').textContent = greeting;
         document.getElementById('card-recipient').textContent = card.recipient;
         document.getElementById('card-message').textContent = card.message;
@@ -895,24 +970,8 @@
             notFound.hidden = true;
         }
 
-        var shareUrl = window.location.href;
-        var shareTitle = greeting + ', ' + card.recipient + '!';
-        var shareText = justCreated
-            ? 'I made you a holiday card! 🎄🎆'
-            : 'A holiday card from ' + card.sender + ' for you 💌';
-        var panel = buildSharePanel({
-            url: shareUrl,
-            title: shareTitle,
-            text: shareText,
-            justCreated: justCreated,
-            hint: 'This card stays live until ' + formatDate(card.expiresAt) + '. 🔗'
-        });
-
-        if (justCreated) {
-            stage.insertBefore(panel, stage.querySelector('.greeting-card'));
-        } else {
-            stage.appendChild(panel);
-        }
+        lastCard = { card: card, justCreated: justCreated };
+        applyCardTexts(card, justCreated);
     }
 
     /* ------------------------------------------------------------------ */
@@ -977,7 +1036,7 @@
             gate.classList.add('is-open');
             box.classList.add('gift-open');
             box.setAttribute('aria-disabled', 'true');
-            announce('Gift opened! Your card is ready.');
+            announce(t('gift.announceOpened', null, 'Gift opened! Your card is ready.'));
             timer = window.setTimeout(finishReveal, noMotion ? 0 : 620);
         }
 
@@ -1001,7 +1060,9 @@
             box.classList.add('shake-' + taps);
             paintDots();
             var left = TAPS_NEEDED - taps;
-            announce('Tap ' + taps + ' of ' + TAPS_NEEDED + '. ' + left + (left === 1 ? ' more tap' : ' more taps') + ' to open your gift.');
+            var leftText = t('gift.moreTap', { n: left }, left + (left === 1 ? ' more tap' : ' more taps'));
+            announce(t('gift.announceProgress', { n: taps, total: TAPS_NEEDED, leftText: leftText },
+                'Tap ' + taps + ' of ' + TAPS_NEEDED + '. ' + leftText + ' to open your gift.'));
         });
 
         if (skip) {
@@ -1019,7 +1080,7 @@
         // Hide the card only now that the script is running; the gift covers it.
         stage.classList.add('gift-locked');
         gate.hidden = false;
-        announce('A gift is waiting. Tap the gift box to open your card.');
+        announce(t('gift.announceWaiting', null, 'A gift is waiting. Tap the gift box to open your card.'));
     }
 
     function initCardPage() {
@@ -1093,26 +1154,26 @@
             var message = cleanText(form.querySelector('[name="message"]').value, true);
 
             if (name === '') {
-                fieldErrors.name = 'Please add your name.';
+                fieldErrors.name = t('error.senderRequired', null, 'Please add your name.');
             } else if (textLen(name) > 80) {
-                fieldErrors.name = 'Please keep your name to 80 characters or fewer.';
+                fieldErrors.name = t('error.nameLong', null, 'Please keep your name to 80 characters or fewer.');
             }
             if (email === '') {
-                fieldErrors.email = 'Please add your email address.';
+                fieldErrors.email = t('error.emailRequired', null, 'Please add your email address.');
             } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190) {
-                fieldErrors.email = 'Please enter a valid email address.';
+                fieldErrors.email = t('error.emailInvalid', null, 'Please enter a valid email address.');
             }
             if (subject === '') {
-                fieldErrors.subject = 'Please add a subject.';
+                fieldErrors.subject = t('error.subjectRequired', null, 'Please add a subject.');
             } else if (textLen(subject) > 120) {
-                fieldErrors.subject = 'Please keep the subject to 120 characters or fewer.';
+                fieldErrors.subject = t('error.subjectLong', null, 'Please keep the subject to 120 characters or fewer.');
             }
             if (message === '') {
-                fieldErrors.message = 'Please write a message.';
+                fieldErrors.message = t('error.contactMessageRequired', null, 'Please write a message.');
             } else if (textLen(message) < 5) {
-                fieldErrors.message = 'Please write at least 5 characters.';
+                fieldErrors.message = t('error.messageShort', null, 'Please write at least 5 characters.');
             } else if (textLen(message) > 3000) {
-                fieldErrors.message = 'Please keep your message to 3000 characters or fewer.';
+                fieldErrors.message = t('error.contactMessageLong', null, 'Please keep your message to 3000 characters or fewer.');
             }
 
             Array.prototype.forEach.call(form.querySelectorAll('[data-error]'), function (el) {
@@ -1130,7 +1191,8 @@
 
             var errorKeys = Object.keys(fieldErrors);
             if (errorKeys.length) {
-                setContactStatus('error', 'Please check the form: ' + errorKeys.map(function (k) { return fieldErrors[k]; }).join(' '));
+                var errorList = errorKeys.map(function (k) { return fieldErrors[k]; }).join(' ');
+                setContactStatus('error', t('error.checkForm', { list: errorList }, 'Please check the form: ' + errorList));
                 var firstField = form.querySelector('[name="' + errorKeys[0] + '"]');
                 if (firstField && firstField.focus) {
                     firstField.focus();
@@ -1153,9 +1215,9 @@
                         throw new Error('Form endpoint error');
                     }
                     form.reset();
-                    setContactStatus('success', '✅ Thank you! Your message is on its way. We will get back to you at the email address you gave us.');
+                    setContactStatus('success', t('contact.sent', null, '✅ Thank you! Your message is on its way. We will get back to you at the email address you gave us.'));
                 }).catch(function () {
-                    setContactStatus('error', 'We could not send your message right now. Please try again in a moment, or write to ' + data.SITE.contactEmail + ' directly.');
+                    setContactStatus('error', t('contact.failed', { email: data.SITE.contactEmail }, 'We could not send your message right now. Please try again in a moment, or write to ' + data.SITE.contactEmail + ' directly.'));
                 }).then(function () {
                     if (submitBtn) {
                         submitBtn.disabled = false;
@@ -1168,7 +1230,7 @@
                 '?subject=' + encodeURIComponent(subject) +
                 '&body=' + encodeURIComponent(message + '\n\nFrom: ' + name + ' <' + email + '>');
             window.location.href = mailto;
-            setContactStatus('info', 'Your email app should open now with your message ready to send to ' + data.SITE.contactEmail + '. If nothing opens, write to ' + data.SITE.contactEmail + ' directly.');
+            setContactStatus('info', t('contact.mailtoInfo', { email: data.SITE.contactEmail }, 'Your email app should open now with your message ready to send to ' + data.SITE.contactEmail + '. If nothing opens, write to ' + data.SITE.contactEmail + ' directly.'));
         });
     }
 
@@ -1187,6 +1249,11 @@
         initCopy();
         initNativeShare();
         initContactForm();
+        window.addEventListener('ctny:langchange', function () {
+            if (lastCard) {
+                applyCardTexts(lastCard.card, lastCard.justCreated);
+            }
+        });
     }
 
     if (document.readyState === 'loading') {

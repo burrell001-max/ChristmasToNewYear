@@ -80,20 +80,22 @@ const SPONSORED_LABEL = 'Sponsored';
 const SPONSORED_REL = 'sponsored nofollow noopener';
 
 /** Plain sponsored link: new tab, rel="sponsored nofollow noopener", label text. */
-function sponsoredLink(label, cls = '') {
+function sponsoredLink(label, cls = '', i18nKey = '') {
     if (!SITE.partnerEnabled || !SITE.partnerUrl) {
         return '';
     }
-    return `<a${cls ? ' class="' + esc(cls) + '"' : ''} href="${esc(SITE.partnerUrl)}" target="_blank" rel="${SPONSORED_REL}">${esc(label)}</a>`;
+    return `<a${cls ? ' class="' + esc(cls) + '"' : ''}${i18nKey ? ` data-i18n="${esc(i18nKey)}"` : ''} href="${esc(SITE.partnerUrl)}" target="_blank" rel="${SPONSORED_REL}">${esc(label)}</a>`;
 }
 
-function sponsoredTag(text = SPONSORED_LABEL) {
-    return `<span class="sponsored-tag">${esc(text)}</span>`;
+function sponsoredTag(text = null) {
+    return text
+        ? `<span class="sponsored-tag">${esc(text)}</span>`
+        : '<span class="sponsored-tag" data-i18n="sponsored.label">Sponsored</span>';
 }
 
 /** Labeled link used in the header nav and the footer. */
-function sponsoredInline(label, cls) {
-    const link = sponsoredLink(label, cls);
+function sponsoredInline(label, cls, i18nKey = 'sponsored.offers') {
+    const link = sponsoredLink(label, cls, i18nKey);
     return link === '' ? '' : `${sponsoredTag()} ${link}`;
 }
 
@@ -101,14 +103,14 @@ function sponsoredInline(label, cls) {
  * Boxed placement for content pages. The label sits next to the link, and the
  * whole unit is hidden when the partner link is switched off.
  */
-function sponsoredBoxHtml(extraClass = '', text = 'Browse holiday deals from our partner.') {
-    const link = sponsoredLink('View offer', 'btn btn-gold btn-sm');
+function sponsoredBoxHtml(extraClass = '', text = 'Browse holiday deals from our partner.', i18nKey = 'sponsored.boxText') {
+    const link = sponsoredLink('View offer', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
     if (link === '') {
         return '';
     }
-    return `<aside class="sponsored-box${extraClass ? ' ' + extraClass : ''}" aria-label="Sponsored offer">
+    return `<aside class="sponsored-box${extraClass ? ' ' + extraClass : ''}" aria-label="Sponsored offer" data-i18n-aria="sponsored.ariaOffer">
       ${sponsoredTag()}
-      <p>${esc(text)}</p>
+      <p data-i18n="${esc(i18nKey)}">${esc(text)}</p>
       ${link}
     </aside>`;
 }
@@ -118,15 +120,15 @@ function sponsoredBoxHtml(extraClass = '', text = 'Browse holiday deals from our
  * is clearly separate from the page's own calls to action.
  */
 function midPageSponsored() {
-    const link = sponsoredLink('View offer', 'btn btn-gold btn-sm');
+    const link = sponsoredLink('View offer', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
     if (link === '') {
         return '';
     }
-    return `<section class="section-tight" aria-label="Sponsored offer">
+    return `<section class="section-tight" aria-label="Sponsored offer" data-i18n-aria="sponsored.ariaOffer">
   <div class="container">
     <div class="sponsored-box sponsored-banner">
       ${sponsoredTag()}
-      <p>Looking for seasonal bargains? Explore holiday deals from our partner.</p>
+      <p data-i18n="sponsored.bannerText">Looking for seasonal bargains? Explore holiday deals from our partner.</p>
       ${link}
     </div>
   </div>
@@ -214,13 +216,32 @@ function jsonld(schemas) {
 /* Shared partials                                                        */
 /* ---------------------------------------------------------------------- */
 
+const CRUMB_KEYS = {
+    'Home': 'crumb.home',
+    'Create a Greeting Card': 'crumb.create',
+    'Card Templates': 'crumb.templates',
+    'About': 'crumb.about',
+    'Privacy': 'crumb.privacy',
+    'Contact': 'crumb.contact',
+    'Christmas Greeting Cards': 'crumb.christmasCards',
+    'New Year Greeting Cards': 'crumb.newYearCards',
+    'Christmas Messages': 'crumb.christmasMessages',
+    'New Year Wishes 2027': 'crumb.newYearWishes',
+    'A holiday card': 'crumb.card'
+};
+
+function crumbText(name) {
+    const key = CRUMB_KEYS[name];
+    return key ? `<span data-i18n="${key}">${esc(name)}</span>` : esc(name);
+}
+
 function breadcrumbsHtml(trail) {
     const items = [{ name: 'Home', path: '' }].concat(trail);
     const last = items.length - 1;
-    return '<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>' + items.map((item, i) => (
+    return '<nav class="breadcrumbs" aria-label="Breadcrumb" data-i18n-aria="breadcrumbs.aria"><ol>' + items.map((item, i) => (
         i === last
-            ? `<li aria-current="page">${esc(item.name)}</li>`
-            : `<li><a href="${esc(href(item.path))}">${esc(item.name)}</a></li>`
+            ? `<li aria-current="page">${crumbText(item.name)}</li>`
+            : `<li><a href="${esc(href(item.path))}">${crumbText(item.name)}</a></li>`
     )).join('') + '</ol></nav>';
 }
 
@@ -228,8 +249,8 @@ function previewCardHtml(tpl, wrapperClass = 'tpl-preview') {
     return `<div class="${esc(wrapperClass + ' tpl-' + tpl.slug)}">` +
         '<div class="preview-card">' +
         `<p class="preview-decor" aria-hidden="true">${esc(tpl.decor.join(' '))}</p>` +
-        `<p class="preview-greeting">${esc(data.cardGreeting(tpl.mode))}</p>` +
-        '<p class="preview-names">To someone special, from you ✨</p>' +
+        `<p class="preview-greeting" data-i18n="greeting.${esc(tpl.mode)}">${esc(data.cardGreeting(tpl.mode))}</p>` +
+        '<p class="preview-names" data-i18n="preview.names">To someone special, from you ✨</p>' +
         '</div></div>';
 }
 
@@ -239,7 +260,7 @@ function countdownHtml(mode, extraClass = '') {
     const units = [['days', 'days'], ['hours', 'hours'], ['minutes', 'mins'], ['seconds', 'secs']];
     const unitHtml = units.map(([key, name]) => {
         const value = key === 'days' ? String(cd.parts[key]) : String(cd.parts[key]).padStart(2, '0');
-        return `<span class="countdown-unit"><strong data-unit="${key}">${esc(value)}</strong><small>${name}</small></span>`;
+        return `<span class="countdown-unit"><strong data-unit="${key}">${esc(value)}</strong><small data-i18n="unit.${key}">${name}</small></span>`;
     }).join('');
     return `<div class="${esc(classes)}" data-countdown data-mode="${esc(mode)}" role="timer" aria-live="off">` +
         `<p class="countdown-label" data-countdown-label>${esc(cd.label)}</p>` +
@@ -247,11 +268,27 @@ function countdownHtml(mode, extraClass = '') {
         '</div>';
 }
 
+/** Language selector shown in the header of every page (including the card page). */
+function langSwitcherHtml() {
+    const options = [
+        ['en', 'English'],
+        ['es', 'Español'],
+        ['fr', 'Français'],
+        ['de', 'Deutsch'],
+        ['pt', 'Português'],
+        ['it', 'Italiano'],
+        ['nl', 'Nederlands']
+    ].map(([code, name]) => `<option value="${code}" lang="${code}">${name}</option>`).join('');
+    return '<div class="lang-switcher">' +
+        '<span class="lang-globe" aria-hidden="true">🌐</span>' +
+        `<select class="lang-select" data-lang-select aria-label="Language" data-i18n-aria="header.language">${options}</select>` +
+        '</div>';
+}
+
 function headerHtml(opts) {
     const activeNav = opts.activeNav || '';
     const minimal = !!opts.minimal;
-    const headerTheme = opts.theme || 'christmas';
-    const brand = `<a class="brand" href="${esc(href(''))}" aria-label="${esc(SITE_NAME)} home">` +
+    const brand = `<a class="brand" href="${esc(href(''))}" aria-label="${esc(SITE_NAME)} home" data-i18n-aria="brand.home">` +
         '<span class="brand-emoji" aria-hidden="true">🎄</span>' +
         `<span class="brand-text">${esc(SITE_NAME)}</span>` +
         '<span class="brand-emoji" aria-hidden="true">🎆</span>' +
@@ -259,27 +296,28 @@ function headerHtml(opts) {
 
     let inner;
     if (minimal) {
-        inner = brand + `\n      <a class="btn btn-primary btn-sm header-cta" href="${esc(href('create-greeting'))}">Create your own card 🎁</a>`;
+        inner = brand + '\n      ' + langSwitcherHtml() + '\n' +
+            `      <a class="btn btn-primary btn-sm header-cta" href="${esc(href('create-greeting'))}" data-i18n="header.minimalCta">Create your own card 🎁</a>`;
     } else {
         const links = [
-            ['', 'Home', 'home'],
-            ['christmas-greeting-cards', 'Christmas Cards', 'christmas-greeting-cards'],
-            ['new-year-greeting-cards', 'New Year Cards', 'new-year-greeting-cards'],
-            ['christmas-messages', 'Christmas Messages', 'christmas-messages'],
-            ['new-year-wishes', 'New Year Wishes', 'new-year-wishes'],
-            ['templates', 'Templates', 'templates'],
-            ['about', 'About', 'about'],
-            ['contact', 'Contact', 'contact']
-        ].map(([p, label, key]) => `<a href="${esc(href(p))}"${activeNav === key ? ' class="is-active" aria-current="page"' : ''}>${label}</a>`).join('\n        ');
+            ['', 'Home', 'home', 'nav.home'],
+            ['christmas-greeting-cards', 'Christmas Cards', 'christmas-greeting-cards', 'nav.christmasCards'],
+            ['new-year-greeting-cards', 'New Year Cards', 'new-year-greeting-cards', 'nav.newYearCards'],
+            ['christmas-messages', 'Christmas Messages', 'christmas-messages', 'nav.christmasMessages'],
+            ['new-year-wishes', 'New Year Wishes', 'new-year-wishes', 'nav.newYearWishes'],
+            ['templates', 'Templates', 'templates', 'nav.templates'],
+            ['about', 'About', 'about', 'nav.about'],
+            ['contact', 'Contact', 'contact', 'nav.contact']
+        ].map(([p, label, key, i18nKey]) => `<a href="${esc(href(p))}" data-i18n="${i18nKey}"${activeNav === key ? ' class="is-active" aria-current="page"' : ''}>${label}</a>`).join('\n        ');
 
         const partnerNav = sponsoredInline('Special Offers', 'partner-nav-link');
         const sponsored = partnerNav !== ''
             ? `\n        <span class="nav-sponsored">${partnerNav}</span>`
             : '';
 
-        inner = brand + '\n' +
-            `      <a class="btn btn-primary btn-sm header-cta${activeNav === 'create' ? ' is-active' : ''}" href="${esc(href('create-greeting'))}">Create a Card 🎁</a>\n` +
-            '      <nav class="site-nav" aria-label="Main navigation">\n' +
+        inner = brand + '\n      ' + langSwitcherHtml() + '\n' +
+            `      <a class="btn btn-primary btn-sm header-cta${activeNav === 'create' ? ' is-active' : ''}" href="${esc(href('create-greeting'))}" data-i18n="header.createCard">Create a Card 🎁</a>\n` +
+            '      <nav class="site-nav" aria-label="Main navigation" data-i18n-aria="nav.mainAria">\n' +
             `        ${links}${sponsored}\n` +
             '      </nav>';
     }
@@ -295,13 +333,13 @@ function footerHtml() {
     const footerPartner = sponsoredInline('Special Offers', 'partner-text-link');
     const offers = footerPartner !== ''
         ? `
-    <nav class="footer-nav" aria-label="Sponsored">
-      <p class="footer-heading">Offers</p>
+    <nav class="footer-nav" aria-label="Sponsored" data-i18n-aria="sponsored.footerAria">
+      <p class="footer-heading" data-i18n="sponsored.offersHeading">Offers</p>
       <span class="footer-sponsored">${footerPartner}</span>
     </nav>`
         : '';
     const disclosure = SITE.partnerEnabled
-        ? '\n      <p class="footer-disclosure">Some links on this site are sponsored. We may earn a commission at no extra cost to you.</p>'
+        ? '\n      <p class="footer-disclosure" data-i18n="sponsored.disclosure">Some links on this site are sponsored. We may earn a commission at no extra cost to you.</p>'
         : '';
     // Footer sponsor line on every page. This placement is written as plain
     // HTML, so it also shows if JavaScript is off. On card pages the game CSS
@@ -310,6 +348,8 @@ function footerHtml() {
     const footerSponsor = footerSponsorLine !== ''
         ? `\n      <p class="footer-sponsor">${footerSponsorLine}</p>`
         : '';
+    const langScripts = ['en', 'es', 'fr', 'de', 'pt', 'it', 'nl']
+        .map((code) => `<script src="${esc(asset('assets/js/lang/' + code + '.js'))}" defer></script>`).join('\n');
 
     return `</main>
 
@@ -317,34 +357,36 @@ function footerHtml() {
   <div class="container footer-inner">
     <div class="footer-brand">
       <p class="footer-logo"><span aria-hidden="true">🎄</span> ${esc(SITE_NAME)} <span aria-hidden="true">🎆</span></p>
-      <p class="footer-tagline">${esc(SITE.tagline)}</p>
+      <p class="footer-tagline" data-i18n="footer.tagline">${esc(SITE.tagline)}</p>
     </div>
-    <nav class="footer-nav" aria-label="Create a card">
-      <p class="footer-heading">Create</p>
-      <a href="${esc(href('create-greeting'))}">Create a greeting card</a>
-      <a href="${esc(href('templates'))}">Template gallery</a>
-      <a href="${esc(href('christmas-greeting-cards'))}">Christmas greeting cards</a>
-      <a href="${esc(href('new-year-greeting-cards'))}">New Year greeting cards</a>
+    <nav class="footer-nav" aria-label="Create a card" data-i18n-aria="footer.createAria">
+      <p class="footer-heading" data-i18n="footer.createHeading">Create</p>
+      <a href="${esc(href('create-greeting'))}" data-i18n="footer.createCard">Create a greeting card</a>
+      <a href="${esc(href('templates'))}" data-i18n="footer.templateGallery">Template gallery</a>
+      <a href="${esc(href('christmas-greeting-cards'))}" data-i18n="footer.christmasCards">Christmas greeting cards</a>
+      <a href="${esc(href('new-year-greeting-cards'))}" data-i18n="footer.newYearCards">New Year greeting cards</a>
     </nav>
-    <nav class="footer-nav" aria-label="Greeting ideas">
-      <p class="footer-heading">Ideas</p>
-      <a href="${esc(href('christmas-messages'))}">Christmas messages</a>
-      <a href="${esc(href('new-year-wishes'))}">New Year wishes 2027</a>
+    <nav class="footer-nav" aria-label="Greeting ideas" data-i18n-aria="footer.ideasAria">
+      <p class="footer-heading" data-i18n="footer.ideasHeading">Ideas</p>
+      <a href="${esc(href('christmas-messages'))}" data-i18n="footer.christmasMessages">Christmas messages</a>
+      <a href="${esc(href('new-year-wishes'))}" data-i18n="footer.newYearWishes">New Year wishes 2027</a>
     </nav>
-    <nav class="footer-nav" aria-label="Site links">
-      <p class="footer-heading">Site</p>
-      <a href="${esc(href(''))}">Home</a>
-      <a href="${esc(href('about'))}">About</a>
-      <a href="${esc(href('contact'))}">Contact</a>
-      <a href="${esc(href('privacy'))}">Privacy</a>
+    <nav class="footer-nav" aria-label="Site links" data-i18n-aria="footer.siteAria">
+      <p class="footer-heading" data-i18n="footer.siteHeading">Site</p>
+      <a href="${esc(href(''))}" data-i18n="footer.home">Home</a>
+      <a href="${esc(href('about'))}" data-i18n="footer.about">About</a>
+      <a href="${esc(href('contact'))}" data-i18n="footer.contact">Contact</a>
+      <a href="${esc(href('privacy'))}" data-i18n="footer.privacy">Privacy</a>
     </nav>${offers}
   </div>
   <div class="container footer-bottom">
-    <p>© ${new Date().getFullYear()} ${esc(SITE_NAME)}. ${esc(SITE.footerNote)}</p>${disclosure}${footerSponsor}
+    <p>© ${new Date().getFullYear()} ${esc(SITE_NAME)}. <span data-i18n="footer.note">${esc(SITE.footerNote)}</span></p>${disclosure}${footerSponsor}
   </div>
 </footer>
 
 <script src="${esc(asset('assets/js/data.js'))}" defer></script>
+${langScripts}
+<script src="${esc(asset('assets/js/i18n.js'))}" defer></script>
 <script src="${esc(asset('assets/js/main.js'))}" defer></script>
 </body>
 </html>
@@ -390,7 +432,7 @@ ${canonical ? `<meta property="og:url" content="${esc(canonical)}">\n` : ''}<met
 ${jsonld(opts.schema)}
 </head>
 <body${bodyClass ? ` class="${esc(bodyClass)}"` : ''} data-theme="${esc(theme)}">
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
 ${headerHtml({ activeNav: opts.activeNav, minimal: opts.minimalHeader, theme })}
 
@@ -419,12 +461,12 @@ function homePage() {
         return `        <article class="tpl-item">
           ${previewCardHtml(tpl)}
           <div class="tpl-info">
-            <h3>${esc(tpl.emoji + ' ' + tpl.name)}</h3>
-            <p>${esc(tpl.tagline)}</p>
-            <span class="mode-badge">${esc(data.modeLabel(tpl.mode))}</span>
+            <h3><span aria-hidden="true">${esc(tpl.emoji)}</span> <span data-i18n="template.${esc(tpl.slug)}.name">${esc(tpl.name)}</span></h3>
+            <p data-i18n="template.${esc(tpl.slug)}.tagline">${esc(tpl.tagline)}</p>
+            <span class="mode-badge" data-i18n="mode.${esc(tpl.mode)}">${esc(data.modeLabel(tpl.mode))}</span>
           </div>
           <div class="tpl-actions">
-            <a class="btn btn-primary btn-sm" href="${esc(href('create-greeting', { template: slug }))}">Use this template 🎁</a>
+            <a class="btn btn-primary btn-sm" href="${esc(href('create-greeting', { template: slug }))}" data-i18n="cta.useTemplate">Use this template 🎁</a>
           </div>
         </article>`;
     }).join('\n');
@@ -434,41 +476,41 @@ function homePage() {
     const content = `
 <section class="section hero">
   <div class="container hero-inner">
-    <p class="hero-badge">🎄 Christmas → 🎆 New Year</p>
-    <h1 class="hero-title">${esc(SITE.tagline)}</h1>
-    <p class="hero-lead">Create a personalized, animated holiday card in under a minute. Pick a festive template, write your message and share one link with everyone you love. 🎁✨</p>
+    <p class="hero-badge" data-i18n="home.badge">🎄 Christmas → 🎆 New Year</p>
+    <h1 class="hero-title" data-i18n="home.title">${esc(SITE.tagline)}</h1>
+    <p class="hero-lead" data-i18n="home.lead">Create a personalized, animated holiday card in under a minute. Pick a festive template, write your message and share one link with everyone you love. 🎁✨</p>
     <div class="hero-countdown">
       ${countdownHtml('site', 'countdown-hero')}
     </div>
     <div class="cta-row">
-      <a class="btn btn-primary btn-lg" href="${esc(href('create-greeting'))}">Create Your Greeting Card 🎁</a>
-      <a class="btn btn-gold btn-lg" href="${esc(href('templates'))}">See the Templates ✨</a>
+      <a class="btn btn-primary btn-lg" href="${esc(href('create-greeting'))}" data-i18n="home.ctaPrimary">Create Your Greeting Card 🎁</a>
+      <a class="btn btn-gold btn-lg" href="${esc(href('templates'))}" data-i18n="home.ctaSecondary">See the Templates ✨</a>
     </div>
-    <p class="hero-note">Free • No sign-up • Your card link stays live for ${EXPIRY_DAYS} days</p>
+    <p class="hero-note" data-i18n="home.note">Free • No sign-up • Your card link stays live for ${EXPIRY_DAYS} days</p>
   </div>
 </section>
 
 <section class="section" id="how-it-works">
   <div class="container">
     <div class="section-head center-box">
-      <h2>How it works</h2>
-      <p class="section-lead">Three little steps and your holiday greeting is on its way. ✨</p>
+      <h2 data-i18n="home.howTitle">How it works</h2>
+      <p class="section-lead" data-i18n="home.howLead">Three little steps and your holiday greeting is on its way. ✨</p>
     </div>
     <div class="steps">
       <article class="step-card">
         <span class="step-num">1</span>
-        <h3>Pick a template &amp; write 🎁</h3>
-        <p>Choose a Christmas, New Year or combined "Christmas to New Year" design. Add the recipient's name, your name and your message.</p>
+        <h3 data-i18n="home.step1Title">Pick a template &amp; write 🎁</h3>
+        <p data-i18n="home.step1Text">Choose a Christmas, New Year or combined "Christmas to New Year" design. Add the recipient's name, your name and your message.</p>
       </article>
       <article class="step-card">
         <span class="step-num">2</span>
-        <h3>Get your unique link 🔗</h3>
-        <p>Your card is packed into a private link, with no account and no database. It stays live for ${EXPIRY_DAYS} days, so Christmas cards keep working right into February.</p>
+        <h3 data-i18n="home.step2Title">Get your unique link 🔗</h3>
+        <p data-i18n="home.step2Text">Your card is packed into a private link, with no account and no database. It stays live for ${EXPIRY_DAYS} days, so Christmas cards keep working right into February.</p>
       </article>
       <article class="step-card">
         <span class="step-num">3</span>
-        <h3>Share the joy 🎆</h3>
-        <p>Send the link by text, email or chat. Your recipient opens an animated card with snow or fireworks and a countdown to the big day.</p>
+        <h3 data-i18n="home.step3Title">Share the joy 🎆</h3>
+        <p data-i18n="home.step3Text">Send the link by text, email or chat. Your recipient opens an animated card with snow or fireworks and a countdown to the big day.</p>
       </article>
     </div>
   </div>
@@ -477,15 +519,15 @@ ${sponsoredBanner}
 <section class="section" id="templates">
   <div class="container">
     <div class="section-head center-box">
-      <h2>A template for every wish</h2>
-      <p class="section-lead">Four Christmas designs, four New Year designs and one that blends both holidays. Every card is animated and mobile-friendly.</p>
+      <h2 data-i18n="home.tplTitle">A template for every wish</h2>
+      <p class="section-lead" data-i18n="home.tplLead">Four Christmas designs, four New Year designs and one that blends both holidays. Every card is animated and mobile-friendly.</p>
     </div>
     <div class="template-grid">
 ${showcase}
     </div>
     <div class="cta-row section-cta">
-      <a class="btn btn-ghost" href="${esc(href('templates'))}">Browse all 9 templates ✨</a>
-      <a class="btn btn-gold" href="${esc(href('create-greeting'))}">Start Your Card Now 🎁</a>
+      <a class="btn btn-ghost" href="${esc(href('templates'))}" data-i18n="home.browseAll">Browse all 9 templates ✨</a>
+      <a class="btn btn-gold" href="${esc(href('create-greeting'))}" data-i18n="home.startNow">Start Your Card Now 🎁</a>
     </div>
   </div>
 </section>
@@ -493,37 +535,37 @@ ${showcase}
 <section class="section" id="ideas">
   <div class="container">
     <div class="section-head center-box">
-      <h2>Holiday cards, messages and wishes</h2>
-      <p class="section-lead">Everything you need to send a thoughtful greeting, from a blank card to ready-made words.</p>
+      <h2 data-i18n="home.ideasTitle">Holiday cards, messages and wishes</h2>
+      <p class="section-lead" data-i18n="home.ideasLead">Everything you need to send a thoughtful greeting, from a blank card to ready-made words.</p>
     </div>
     <div class="template-grid">
       <article class="tpl-item">
         <div class="tpl-info">
-          <h3>🎄 Free Christmas greeting cards</h3>
-          <p>How animated Christmas e-cards work, ideas for everyone on your list and answers to common questions.</p>
+          <h3 data-i18n="home.idea1Title">🎄 Free Christmas greeting cards</h3>
+          <p data-i18n="home.idea1Text">How animated Christmas e-cards work, ideas for everyone on your list and answers to common questions.</p>
         </div>
-        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="${esc(href('christmas-greeting-cards'))}">Christmas e-cards</a></div>
+        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="${esc(href('christmas-greeting-cards'))}" data-i18n="home.idea1Cta">Christmas e-cards</a></div>
       </article>
       <article class="tpl-item">
         <div class="tpl-info">
-          <h3>🎆 Free New Year greeting cards</h3>
-          <p>Send a Happy New Year 2027 card with fireworks, champagne gold and a live countdown to midnight.</p>
+          <h3 data-i18n="home.idea2Title">🎆 Free New Year greeting cards</h3>
+          <p data-i18n="home.idea2Text">Send a Happy New Year 2027 card with fireworks, champagne gold and a live countdown to midnight.</p>
         </div>
-        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="${esc(href('new-year-greeting-cards'))}">New Year e-cards</a></div>
+        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="${esc(href('new-year-greeting-cards'))}" data-i18n="home.idea2Cta">New Year e-cards</a></div>
       </article>
       <article class="tpl-item">
         <div class="tpl-info">
-          <h3>💌 ${CHRISTMAS_TOTAL} Christmas messages</h3>
-          <p>Original Christmas messages for family, friends, coworkers and more. Tap once to add one to your card.</p>
+          <h3 data-i18n="home.idea3Title">💌 ${CHRISTMAS_TOTAL} Christmas messages</h3>
+          <p data-i18n="home.idea3Text">Original Christmas messages for family, friends, coworkers and more. Tap once to add one to your card.</p>
         </div>
-        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="${esc(href('christmas-messages'))}">Christmas messages</a></div>
+        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="${esc(href('christmas-messages'))}" data-i18n="home.idea3Cta">Christmas messages</a></div>
       </article>
       <article class="tpl-item">
         <div class="tpl-info">
-          <h3>🥂 ${NEW_YEAR_TOTAL} New Year wishes 2027</h3>
-          <p>Warm, funny and short New Year wishes for 2027, grouped by recipient and ready to send.</p>
+          <h3 data-i18n="home.idea4Title">🥂 ${NEW_YEAR_TOTAL} New Year wishes 2027</h3>
+          <p data-i18n="home.idea4Text">Warm, funny and short New Year wishes for 2027, grouped by recipient and ready to send.</p>
         </div>
-        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="${esc(href('new-year-wishes'))}">New Year wishes 2027</a></div>
+        <div class="tpl-actions"><a class="btn btn-gold btn-sm" href="${esc(href('new-year-wishes'))}" data-i18n="home.idea4Cta">New Year wishes 2027</a></div>
       </article>
     </div>
   </div>
@@ -532,10 +574,10 @@ ${showcase}
 <section class="section">
   <div class="container">
     <div class="cta-panel center-box">
-      <h2>Ready to make someone smile? 🎄</h2>
-      <p>It takes less than a minute. Write your message, share the link and let the snow fall or the fireworks fly. 🎆</p>
+      <h2 data-i18n="home.ctaTitle">Ready to make someone smile? 🎄</h2>
+      <p data-i18n="home.ctaText">It takes less than a minute. Write your message, share the link and let the snow fall or the fireworks fly. 🎆</p>
       <div class="cta-row">
-        <a class="btn btn-gold btn-lg" href="${esc(href('create-greeting'))}">Create Your Greeting Card 🎁</a>
+        <a class="btn btn-gold btn-lg" href="${esc(href('create-greeting'))}" data-i18n="home.ctaBtn">Create Your Greeting Card 🎁</a>
       </div>
     </div>
   </div>
@@ -559,28 +601,28 @@ function pickCardHtml(tpl, checked) {
               <input type="radio" name="template" value="${esc(tpl.slug)}" data-mode="${esc(tpl.mode)}"${checked ? ' checked' : ''}>
               <span class="pick-preview">
                 <span class="pick-decor" aria-hidden="true">${esc(tpl.decor.join(' '))}</span>
-                <span class="pick-greeting">${esc(data.cardGreeting(tpl.mode))}</span>
+                <span class="pick-greeting" data-i18n="greeting.${esc(tpl.mode)}">${esc(data.cardGreeting(tpl.mode))}</span>
               </span>
               <span class="pick-info">
-                <strong>${esc(tpl.emoji + ' ' + tpl.name)}</strong>
-                <small>${esc(tpl.tagline)}</small>
-                <span class="mode-badge">${esc(data.modeLabel(tpl.mode))}</span>
+                <strong><span aria-hidden="true">${esc(tpl.emoji)}</span> <span data-i18n="template.${esc(tpl.slug)}.name">${esc(tpl.name)}</span></strong>
+                <small data-i18n="template.${esc(tpl.slug)}.tagline">${esc(tpl.tagline)}</small>
+                <span class="mode-badge" data-i18n="mode.${esc(tpl.mode)}">${esc(data.modeLabel(tpl.mode))}</span>
               </span>
             </label>`;
 }
 
 function createPage() {
     const pickers = TEMPLATES.map((tpl) => pickCardHtml(tpl, tpl.slug === 'santa-letter')).join('\n');
-    const sponsorBox = sponsoredBoxHtml('', 'Before you go: browse holiday deals from our partner.');
+    const sponsorBox = sponsoredBoxHtml('', 'Before you go: browse holiday deals from our partner.', 'sponsored.createBoxText');
 
     const content = `
 <section class="section page-head">
   <div class="container">
     <div class="center-box">
       ${breadcrumbsHtml([{ name: 'Create a Greeting Card', path: 'create-greeting' }])}
-      <p class="eyebrow">🎁 Free • No sign-up</p>
-      <h1>Create Your Holiday Greeting Card</h1>
-      <p class="lead">Pick a template, write your message and get a unique link to share. It takes less than a minute. ✨</p>
+      <p class="eyebrow" data-i18n="create.eyebrow">🎁 Free • No sign-up</p>
+      <h1 data-i18n="create.title">Create Your Holiday Greeting Card</h1>
+      <p class="lead" data-i18n="create.lead">Pick a template, write your message and get a unique link to share. It takes less than a minute. ✨</p>
     </div>
   </div>
 </section>
@@ -588,28 +630,28 @@ function createPage() {
 <section class="section section-tight">
   <div class="container">
     <div class="alert alert-error" id="form-errors" role="alert" hidden>
-      <strong>Almost there! Please fix the following:</strong>
+      <strong data-i18n="create.errorHead">Almost there! Please fix the following:</strong>
       <ul id="form-error-list"></ul>
     </div>
 
     <noscript>
       <div class="alert alert-error" role="alert">
-        <strong>The card maker needs JavaScript.</strong>
-        <p>Your browser builds the card link itself, so JavaScript must be on. Please turn it on and reload this page.</p>
+        <strong data-i18n="create.noscriptTitle">The card maker needs JavaScript.</strong>
+        <p data-i18n="create.noscriptText">Your browser builds the card link itself, so JavaScript must be on. Please turn it on and reload this page.</p>
       </div>
     </noscript>
 
     <form class="form-card" id="create-form" method="get" action="${esc(href('create-greeting'))}" novalidate>
       <div class="hp-field" aria-hidden="true">
-        <label for="website">Leave this field empty</label>
+        <label for="website" data-i18n="create.hpLabel">Leave this field empty</label>
         <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
       </div>
 
       <fieldset class="form-field">
-        <legend>1. Choose a template <span class="req" aria-hidden="true">*</span></legend>
-        <div class="mode-tabs" data-mode-tabs="#template-picker" role="tablist" aria-label="Seasonal mode">
-          <button type="button" class="mode-tab" data-mode-filter="christmas" role="tab" aria-selected="true">🎄 Christmas</button>
-          <button type="button" class="mode-tab" data-mode-filter="newyear" role="tab" aria-selected="false">🎆 New Year</button>
+        <legend><span data-i18n="create.step1">1. Choose a template</span> <span class="req" aria-hidden="true">*</span></legend>
+        <div class="mode-tabs" data-mode-tabs="#template-picker" role="tablist" aria-label="Seasonal mode" data-i18n-aria="create.seasonAria">
+          <button type="button" class="mode-tab" data-mode-filter="christmas" role="tab" aria-selected="true" data-i18n="mode.christmas">🎄 Christmas</button>
+          <button type="button" class="mode-tab" data-mode-filter="newyear" role="tab" aria-selected="false" data-i18n="mode.newyear">🎆 New Year</button>
         </div>
         <div class="template-picker" id="template-picker" data-initial-mode="christmas">
 ${pickers}
@@ -619,31 +661,31 @@ ${pickers}
 
       <div class="form-grid">
         <div class="form-field">
-          <label for="recipient_name">2. To (recipient's name) <span class="req" aria-hidden="true">*</span></label>
-          <input type="text" id="recipient_name" name="recipient_name" value="" maxlength="40" required autocomplete="off" placeholder="e.g. Mia">
+          <label for="recipient_name"><span data-i18n="create.step2">2. To (recipient's name)</span> <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="recipient_name" name="recipient_name" value="" maxlength="40" required autocomplete="off" placeholder="e.g. Mia" data-i18n-placeholder="create.recipientPlaceholder">
           <p class="field-error" data-error="recipient_name" hidden></p>
         </div>
         <div class="form-field">
-          <label for="sender_name">3. From (your name) <span class="req" aria-hidden="true">*</span></label>
-          <input type="text" id="sender_name" name="sender_name" value="" maxlength="40" required autocomplete="name" placeholder="e.g. Alex">
+          <label for="sender_name"><span data-i18n="create.step3">3. From (your name)</span> <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="sender_name" name="sender_name" value="" maxlength="40" required autocomplete="name" placeholder="e.g. Alex" data-i18n-placeholder="create.senderPlaceholder">
           <p class="field-error" data-error="sender_name" hidden></p>
         </div>
       </div>
 
       <div class="form-field">
-        <label for="message">4. Your holiday message <span class="req" aria-hidden="true">*</span></label>
-        <textarea id="message" name="message" rows="6" maxlength="600" required data-counter-input="#message-counter" placeholder="Write something warm and personal... 🎄"></textarea>
+        <label for="message"><span data-i18n="create.step4">4. Your holiday message</span> <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="message" name="message" rows="6" maxlength="600" required data-counter-input="#message-counter" placeholder="Write something warm and personal... 🎄" data-i18n-placeholder="create.messagePlaceholder"></textarea>
         <p class="field-error" data-error="message" hidden></p>
         <div class="field-foot">
-          <span class="field-hint">New lines are kept. Emoji are welcome! ✨</span>
+          <span class="field-hint" data-i18n="create.messageHint">New lines are kept. Emoji are welcome! ✨</span>
           <span class="field-counter" id="message-counter" aria-live="polite"></span>
         </div>
       </div>
 
       <div class="cta-row form-actions">
-        <button type="submit" class="btn btn-primary btn-lg">Create My Card 🎁</button>
+        <button type="submit" class="btn btn-primary btn-lg" data-i18n="create.submit">Create My Card 🎁</button>
       </div>
-      <p class="form-note center-text">Your card link stays live for ${EXPIRY_DAYS} days. Share it with anyone you like. 🔗</p>
+      <p class="form-note center-text" data-i18n="create.note">Your card link stays live for ${EXPIRY_DAYS} days. Share it with anyone you like. 🔗</p>
     </form>
 ${sponsorBox}
   </div>
@@ -669,12 +711,12 @@ function templatesPage() {
         let html = `        <article class="tpl-item" data-mode="${esc(tpl.mode)}">
           ${previewCardHtml(tpl)}
           <div class="tpl-info">
-            <h3>${esc(tpl.emoji + ' ' + tpl.name)}</h3>
-            <p>${esc(tpl.tagline)}</p>
-            <span class="mode-badge">${esc(data.modeLabel(tpl.mode))}</span>
+            <h3><span aria-hidden="true">${esc(tpl.emoji)}</span> <span data-i18n="template.${esc(tpl.slug)}.name">${esc(tpl.name)}</span></h3>
+            <p data-i18n="template.${esc(tpl.slug)}.tagline">${esc(tpl.tagline)}</p>
+            <span class="mode-badge" data-i18n="mode.${esc(tpl.mode)}">${esc(data.modeLabel(tpl.mode))}</span>
           </div>
           <div class="tpl-actions">
-            <a class="btn btn-primary btn-sm" href="${esc(href('create-greeting', { template: tpl.slug }))}">Use this template 🎁</a>
+            <a class="btn btn-primary btn-sm" href="${esc(href('create-greeting', { template: tpl.slug }))}" data-i18n="cta.useTemplate">Use this template 🎁</a>
           </div>
         </article>`;
         if ((index + 1) % 6 === 0) {
@@ -687,20 +729,20 @@ function templatesPage() {
 <section class="section page-head">
   <div class="container center-box">
     ${breadcrumbsHtml([{ name: 'Card Templates', path: 'templates' }])}
-    <p class="eyebrow">✨ 9 animated designs</p>
-    <h1>Christmas &amp; New Year Card Templates</h1>
-    <p class="lead">Four Christmas designs with falling snow, four New Year designs with fireworks, and one combined "Christmas to New Year" card that celebrates both holidays. Every template is free and works on phones and computers.</p>
+    <p class="eyebrow" data-i18n="templates.eyebrow">✨ 9 animated designs</p>
+    <h1 data-i18n="templates.title">Christmas &amp; New Year Card Templates</h1>
+    <p class="lead" data-i18n="templates.lead">Four Christmas designs with falling snow, four New Year designs with fireworks, and one combined "Christmas to New Year" card that celebrates both holidays. Every template is free and works on phones and computers.</p>
   </div>
 </section>
 
 <section class="section section-tight">
   <div class="container">
     <div class="gallery-toolbar">
-      <div class="mode-tabs" data-mode-tabs="#gallery-grid" role="tablist" aria-label="Filter templates by seasonal mode">
-        <button type="button" class="mode-tab" data-mode-filter="christmas" role="tab" aria-selected="true">🎄 Christmas</button>
-        <button type="button" class="mode-tab" data-mode-filter="newyear" role="tab" aria-selected="false">🎆 New Year</button>
+      <div class="mode-tabs" data-mode-tabs="#gallery-grid" role="tablist" aria-label="Filter templates by seasonal mode" data-i18n-aria="templates.filterAria">
+        <button type="button" class="mode-tab" data-mode-filter="christmas" role="tab" aria-selected="true" data-i18n="mode.christmas">🎄 Christmas</button>
+        <button type="button" class="mode-tab" data-mode-filter="newyear" role="tab" aria-selected="false" data-i18n="mode.newyear">🎆 New Year</button>
       </div>
-      <p class="field-hint">The combined 🎄🎆 design appears in both tabs.</p>
+      <p class="field-hint" data-i18n="templates.hint">The combined 🎄🎆 design appears in both tabs.</p>
     </div>
 
     <div class="template-grid" id="gallery-grid">
@@ -708,7 +750,7 @@ ${items}
     </div>
 
     <div class="cta-row section-cta">
-      <a class="btn btn-gold btn-lg" href="${esc(href('create-greeting'))}">Create Your Greeting Card 🎁</a>
+      <a class="btn btn-gold btn-lg" href="${esc(href('create-greeting'))}" data-i18n="templates.cta">Create Your Greeting Card 🎁</a>
     </div>
   </div>
 </section>`;
@@ -730,42 +772,42 @@ function aboutPage() {
 <section class="section page-head">
   <div class="container center-box">
     ${breadcrumbsHtml([{ name: 'About', path: 'about' }])}
-    <p class="eyebrow">🎄🎆 About us</p>
-    <h1>About ChristmasToNewYear</h1>
-    <p class="lead">A tiny, free tool for one big feeling: letting the people you love know you are thinking of them at Christmas and the New Year.</p>
+    <p class="eyebrow" data-i18n="about.eyebrow">🎄🎆 About us</p>
+    <h1 data-i18n="about.title">About ChristmasToNewYear</h1>
+    <p class="lead" data-i18n="about.lead">A tiny, free tool for one big feeling: letting the people you love know you are thinking of them at Christmas and the New Year.</p>
   </div>
 </section>
 
 <section class="section section-tight">
   <div class="container">
     <div class="article">
-      <h2>Why we built it</h2>
-      <p>Paper cards are lovely, but stamps cost money and time. Big greeting apps want an account, an app install or a subscription. We wanted something simpler: write a short message, pick a pretty template, and share one link in a text, an email or a group chat. That is the whole idea behind ${esc(SITE_NAME)}.</p>
+      <h2 data-i18n="about.h2why">Why we built it</h2>
+      <p data-i18n="about.pWhy">Paper cards are lovely, but stamps cost money and time. Big greeting apps want an account, an app install or a subscription. We wanted something simpler: write a short message, pick a pretty template, and share one link in a text, an email or a group chat. That is the whole idea behind ${esc(SITE_NAME)}.</p>
 
-      <h2>How it works</h2>
+      <h2 data-i18n="about.h2how">How it works</h2>
       <ol>
-        <li><strong>Pick a template.</strong> Choose one of four Christmas designs, four New Year designs, or the combined "Christmas to New Year" card.</li>
-        <li><strong>Write your message.</strong> Add the recipient's name, your name and up to 600 characters of holiday cheer. Emoji are welcome.</li>
-        <li><strong>Share your link.</strong> Your card link looks like <code>/ChristmasToNewYear/card/#d=…</code> and carries the whole card inside it. Anyone who opens it sees an animated card with snow or fireworks and a live countdown to the holiday.</li>
+        <li><strong data-i18n="about.li1a">Pick a template.</strong> <span data-i18n="about.li1b">Choose one of four Christmas designs, four New Year designs, or the combined "Christmas to New Year" card.</span></li>
+        <li><strong data-i18n="about.li2a">Write your message.</strong> <span data-i18n="about.li2b">Add the recipient's name, your name and up to 600 characters of holiday cheer. Emoji are welcome.</span></li>
+        <li><strong data-i18n="about.li3a">Share your link.</strong> <span data-i18n="about.li3b1">Your card link looks like</span> <code>/ChristmasToNewYear/card/#d=…</code> <span data-i18n="about.li3b2">and carries the whole card inside it. Anyone who opens it sees an animated card with snow or fireworks and a live countdown to the holiday.</span></li>
       </ol>
 
-      <h2>Made for both holidays</h2>
-      <p>Christmas and New Year sit side by side on the calendar, so the site has two seasonal modes. Christmas cards use deep red, pine green and gold with gentle falling snow. New Year cards use midnight navy, champagne gold and a hot pink accent with fireworks. The combined template blends the two, so one card can carry your wishes from Christmas Day all the way to the ball drop.</p>
+      <h2 data-i18n="about.h2both">Made for both holidays</h2>
+      <p data-i18n="about.pBoth">Christmas and New Year sit side by side on the calendar, so the site has two seasonal modes. Christmas cards use deep red, pine green and gold with gentle falling snow. New Year cards use midnight navy, champagne gold and a hot pink accent with fireworks. The combined template blends the two, so one card can carry your wishes from Christmas Day all the way to the ball drop.</p>
 
-      <h2>Simple on purpose</h2>
+      <h2 data-i18n="about.h2simple">Simple on purpose</h2>
       <ul>
-        <li><strong>Free and no sign-up.</strong> You do not need an account to create or open a card.</li>
-        <li><strong>Cards expire automatically.</strong> Every card stays live for ${EXPIRY_DAYS} days. The expiry date travels inside the link, and the card page checks it and shows a friendly expired message after that. A Christmas card made in December stays live into February, covering both holidays.</li>
-        <li><strong>No tracking, no ad networks.</strong> There are no accounts, no cookies, no analytics scripts, no ad networks and no third-party fonts. Your card is built in your browser and nothing is stored on a server.</li>
-        <li><strong>Fast on any phone.</strong> The pages are light, the animations are optional and everything works with a screen reader.</li>
+        <li><strong data-i18n="about.liFreeA">Free and no sign-up.</strong> <span data-i18n="about.liFreeB">You do not need an account to create or open a card.</span></li>
+        <li><strong data-i18n="about.liExpireA">Cards expire automatically.</strong> <span data-i18n="about.liExpireB">Every card stays live for ${EXPIRY_DAYS} days. The expiry date travels inside the link, and the card page checks it and shows a friendly expired message after that. A Christmas card made in December stays live into February, covering both holidays.</span></li>
+        <li><strong data-i18n="about.liTrackA">No tracking, no ad networks.</strong> <span data-i18n="about.liTrackB">There are no accounts, no cookies, no analytics scripts, no ad networks and no third-party fonts. Your card is built in your browser and nothing is stored on a server.</span></li>
+        <li><strong data-i18n="about.liFastA">Fast on any phone.</strong> <span data-i18n="about.liFastB">The pages are light, the animations are optional and everything works with a screen reader.</span></li>
       </ul>
 
-      <h2>Say hello</h2>
-      <p>Questions, ideas or a template you would love to see? Use the <a href="${esc(href('contact'))}">contact page</a> to send us a note. 🎁</p>
+      <h2 data-i18n="about.h2hello">Say hello</h2>
+      <p><span data-i18n="about.pHello1">Questions, ideas or a template you would love to see? Use the</span> <a href="${esc(href('contact'))}" data-i18n="about.pHelloLink">contact page</a> <span data-i18n="about.pHello2">to send us a note. 🎁</span></p>
 
       <div class="cta-row">
-        <a class="btn btn-primary" href="${esc(href('create-greeting'))}">Create a Holiday Greeting 🎁</a>
-        <a class="btn btn-gold" href="${esc(href('templates'))}">Browse Templates ✨</a>
+        <a class="btn btn-primary" href="${esc(href('create-greeting'))}" data-i18n="about.cta1">Create a Holiday Greeting 🎁</a>
+        <a class="btn btn-gold" href="${esc(href('templates'))}" data-i18n="about.cta2">Browse Templates ✨</a>
       </div>
     </div>
   </div>
@@ -791,61 +833,61 @@ function privacyPage() {
 <section class="section page-head">
   <div class="container center-box">
     ${breadcrumbsHtml([{ name: 'Privacy', path: 'privacy' }])}
-    <p class="eyebrow">🔒 Privacy</p>
-    <h1>Privacy Policy</h1>
-    <p class="lead">Short version: the site has no accounts, no cookies and no database. A greeting card lives inside its own link, and the link stops working after ${EXPIRY_DAYS} days.</p>
+    <p class="eyebrow" data-i18n="privacy.eyebrow">🔒 Privacy</p>
+    <h1 data-i18n="privacy.title">Privacy Policy</h1>
+    <p class="lead" data-i18n="privacy.lead">Short version: the site has no accounts, no cookies and no database. A greeting card lives inside its own link, and the link stops working after ${EXPIRY_DAYS} days.</p>
   </div>
 </section>
 
 <section class="section section-tight">
   <div class="container">
     <div class="article">
-      <p><em>Last updated: December 21, 2026</em></p>
+      <p><em data-i18n="privacy.updated">Last updated: December 21, 2026</em></p>
 
-      <h2>The short version</h2>
-      <p>${esc(SITE_NAME)} is a static website. It has no server of its own, no database, no accounts and no cookies. A greeting card is not stored anywhere: the whole card is packed into the link that you share.</p>
+      <h2 data-i18n="privacy.h1">The short version</h2>
+      <p data-i18n="privacy.p1">${esc(SITE_NAME)} is a static website. It has no server of its own, no database, no accounts and no cookies. A greeting card is not stored anywhere: the whole card is packed into the link that you share.</p>
 
-      <h2>What is inside a card link</h2>
-      <p>When you create a card, your browser packs the recipient's name, your name, your message, the chosen template, the theme and the expiry time into the link, after the <code>#</code> symbol. That part of the link is never sent to a server when you open the page: the card page reads it in your browser and draws the card. That is why the link is long.</p>
+      <h2 data-i18n="privacy.h2">What is inside a card link</h2>
+      <p><span data-i18n="privacy.p2a">When you create a card, your browser packs the recipient's name, your name, your message, the chosen template, the theme and the expiry time into the link, after the</span> <code data-i18n="privacy.p2code">#</code> <span data-i18n="privacy.p2b">symbol. That part of the link is never sent to a server when you open the page: the card page reads it in your browser and draws the card. That is why the link is long.</span></p>
 
-      <h2>Who can see a card</h2>
-      <p>Anyone who has the link can open the card, because the card travels inside it. The card page is marked noindex and is not listed on the site. Treat the link like you would treat the message itself, and do not write anything private or sensitive in a card.</p>
+      <h2 data-i18n="privacy.h3">Who can see a card</h2>
+      <p data-i18n="privacy.p3">Anyone who has the link can open the card, because the card travels inside it. The card page is marked noindex and is not listed on the site. Treat the link like you would treat the message itself, and do not write anything private or sensitive in a card.</p>
 
-      <h2>How long a card lasts</h2>
-      <p>Every card link is valid for ${EXPIRY_DAYS} days. The expiry date is stored inside the link and the card page checks it in your browser. After that date the link shows a friendly expired-card message. To remove a card before it expires, delete or replace the link you shared.</p>
+      <h2 data-i18n="privacy.h4">How long a card lasts</h2>
+      <p data-i18n="privacy.p4">Every card link is valid for ${EXPIRY_DAYS} days. The expiry date is stored inside the link and the card page checks it in your browser. After that date the link shows a friendly expired-card message. To remove a card before it expires, delete or replace the link you shared.</p>
 
-      <h2>What we do not do</h2>
+      <h2 data-i18n="privacy.h5">What we do not do</h2>
       <ul>
-        <li>No user accounts and no passwords.</li>
-        <li>No first-party cookies, no analytics, no tracking pixels and no ad networks on our pages.</li>
-        <li>No third-party fonts, scripts or embeds. Everything on our pages loads from this site. The only third-party link is the sponsored link described below.</li>
-        <li>No selling or sharing of personal data.</li>
+        <li data-i18n="privacy.li1">No user accounts and no passwords.</li>
+        <li data-i18n="privacy.li2">No first-party cookies, no analytics, no tracking pixels and no ad networks on our pages.</li>
+        <li data-i18n="privacy.li3">No third-party fonts, scripts or embeds. Everything on our pages loads from this site. The only third-party link is the sponsored link described below.</li>
+        <li data-i18n="privacy.li4">No selling or sharing of personal data.</li>
       </ul>
 
-      <h2>Hosting and server logs</h2>
-      <p>This site is hosted on GitHub Pages. Like almost every website, the hosting provider records standard request logs (IP address, time, requested page and browser type) for security and troubleshooting. Read the GitHub privacy statement for details on how GitHub handles this data.</p>
+      <h2 data-i18n="privacy.h6">Hosting and server logs</h2>
+      <p data-i18n="privacy.p6">This site is hosted on GitHub Pages. Like almost every website, the hosting provider records standard request logs (IP address, time, requested page and browser type) for security and troubleshooting. Read the GitHub privacy statement for details on how GitHub handles this data.</p>
 
-      <h2>Contact messages</h2>
-      <p>The contact form does not store anything on this site. When you press send, the form opens your own email app with the message ready to send, or posts the message to Formspree if the site owner has turned that option on. Your email app or Formspree delivers the message to the site owner so they can reply.</p>
+      <h2 data-i18n="privacy.h7">Contact messages</h2>
+      <p data-i18n="privacy.p7">The contact form does not store anything on this site. When you press send, the form opens your own email app with the message ready to send, or posts the message to Formspree if the site owner has turned that option on. Your email app or Formspree delivers the message to the site owner so they can reply.</p>
 
-      <h2>Advertising and third-party links</h2>
-      <p>The site is free because some pages carry a sponsored link to an external partner. We do not run our own ad network and we do not use advertising cookies.</p>
+      <h2 data-i18n="privacy.h8">Advertising and third-party links</h2>
+      <p data-i18n="privacy.p8">The site is free because some pages carry a sponsored link to an external partner. We do not run our own ad network and we do not use advertising cookies.</p>
       <ul>
-        <li><strong>Where the link is.</strong> The sponsored link is in the footer of every page. It also appears once midway down some content pages. On card pages it sits in the footer only, far from the greeting and the share buttons.</li>
-        <li><strong>How it opens.</strong> A sponsored link is a plain link. It opens the partner site in a new tab only when you click it. It never opens by itself, never opens a pop-up and never opens when you click somewhere else.</li>
-        <li><strong>What the partner can see.</strong> We do not send your name, message or card link to the partner. When you open a sponsored link, the partner site is outside our control and may use its own cookies or track your visit under its own privacy policy and terms.</li>
-        <li><strong>Money.</strong> We may earn a commission when someone buys through a sponsored link, at no extra cost to you.</li>
+        <li><strong data-i18n="privacy.liAdv1a">Where the link is.</strong> <span data-i18n="privacy.liAdv1b">The sponsored link is in the footer of every page. It also appears once midway down some content pages. On card pages it sits in the footer only, far from the greeting and the share buttons.</span></li>
+        <li><strong data-i18n="privacy.liAdv2a">How it opens.</strong> <span data-i18n="privacy.liAdv2b">A sponsored link is a plain link. It opens the partner site in a new tab only when you click it. It never opens by itself, never opens a pop-up and never opens when you click somewhere else.</span></li>
+        <li><strong data-i18n="privacy.liAdv3a">What the partner can see.</strong> <span data-i18n="privacy.liAdv3b">We do not send your name, message or card link to the partner. When you open a sponsored link, the partner site is outside our control and may use its own cookies or track your visit under its own privacy policy and terms.</span></li>
+        <li><strong data-i18n="privacy.liAdv4a">Money.</strong> <span data-i18n="privacy.liAdv4b">We may earn a commission when someone buys through a sponsored link, at no extra cost to you.</span></li>
       </ul>
-      <p>This page also explains why the card itself carries no advertising inside the link you share.</p>
+      <p data-i18n="privacy.pAdv">This page also explains why the card itself carries no advertising inside the link you share.</p>
 
-      <h2>Children</h2>
-      <p>The site is not directed at children under 13, and we do not knowingly collect personal information from them.</p>
+      <h2 data-i18n="privacy.h9">Children</h2>
+      <p data-i18n="privacy.p9">The site is not directed at children under 13, and we do not knowingly collect personal information from them.</p>
 
-      <h2>Your choices</h2>
-      <p>Because cards are not stored on a server, we cannot read or delete a card for you: to remove a card, delete the link you shared. To ask about an email you sent, use the <a href="${esc(href('contact'))}">contact page</a>.</p>
+      <h2 data-i18n="privacy.h10">Your choices</h2>
+      <p><span data-i18n="privacy.p10a">Because cards are not stored on a server, we cannot read or delete a card for you: to remove a card, delete the link you shared. To ask about an email you sent, use the</span> <a href="${esc(href('contact'))}" data-i18n="privacy.p10link">contact page</a><span data-i18n="privacy.p10b">.</span></p>
 
-      <h2>Changes to this policy</h2>
-      <p>If this policy changes, we will update the date at the top of this page.</p>
+      <h2 data-i18n="privacy.h11">Changes to this policy</h2>
+      <p data-i18n="privacy.p11">If this policy changes, we will update the date at the top of this page.</p>
     </div>
   </div>
 </section>`;
@@ -868,9 +910,9 @@ function contactPage() {
 <section class="section page-head">
   <div class="container center-box">
     ${breadcrumbsHtml([{ name: 'Contact', path: 'contact' }])}
-    <p class="eyebrow">💌 Contact</p>
-    <h1>Contact ChristmasToNewYear</h1>
-    <p class="lead">Found a bug, have an idea for a template, or need help with a card link? Send us a note and we will reply as soon as we can.</p>
+    <p class="eyebrow" data-i18n="contact.eyebrow">💌 Contact</p>
+    <h1 data-i18n="contact.title">Contact ChristmasToNewYear</h1>
+    <p class="lead" data-i18n="contact.lead">Found a bug, have an idea for a template, or need help with a card link? Send us a note and we will reply as soon as we can.</p>
   </div>
 </section>
 
@@ -881,40 +923,40 @@ function contactPage() {
     <form class="form-card" id="contact-form" method="post" action="mailto:${esc(email)}" enctype="text/plain" novalidate>
       <div class="form-grid">
         <div class="form-field">
-          <label for="name">Your name <span class="req" aria-hidden="true">*</span></label>
+          <label for="name"><span data-i18n="contact.nameLabel">Your name</span> <span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="name" name="name" value="" maxlength="80" required autocomplete="name">
           <p class="field-error" data-error="name" hidden></p>
         </div>
         <div class="form-field">
-          <label for="email">Your email <span class="req" aria-hidden="true">*</span></label>
+          <label for="email"><span data-i18n="contact.emailLabel">Your email</span> <span class="req" aria-hidden="true">*</span></label>
           <input type="email" id="email" name="email" value="" maxlength="190" required autocomplete="email">
           <p class="field-error" data-error="email" hidden></p>
         </div>
       </div>
 
       <div class="form-field">
-        <label for="subject">Subject <span class="req" aria-hidden="true">*</span></label>
+        <label for="subject"><span data-i18n="contact.subjectLabel">Subject</span> <span class="req" aria-hidden="true">*</span></label>
         <input type="text" id="subject" name="subject" value="" maxlength="120" required>
         <p class="field-error" data-error="subject" hidden></p>
       </div>
 
       <div class="form-field">
-        <label for="message">Message <span class="req" aria-hidden="true">*</span></label>
+        <label for="message"><span data-i18n="contact.messageLabel">Message</span> <span class="req" aria-hidden="true">*</span></label>
         <textarea id="message" name="message" rows="6" maxlength="3000" required data-counter-input="#contact-counter"></textarea>
         <p class="field-error" data-error="message" hidden></p>
         <div class="field-foot">
-          <span class="field-hint">We only use your email to reply to this message.</span>
+          <span class="field-hint" data-i18n="contact.emailHint">We only use your email to reply to this message.</span>
           <span class="field-counter" id="contact-counter" aria-live="polite"></span>
         </div>
       </div>
 
       <div class="cta-row form-actions">
-        <button type="submit" class="btn btn-primary btn-lg">Send Message 💌</button>
+        <button type="submit" class="btn btn-primary btn-lg" data-i18n="contact.submit">Send Message 💌</button>
       </div>
-      <p class="form-note center-text">This form does not store anything on this site. Press send and your email app opens with your message ready to go. You can also write to <a href="mailto:${esc(email)}">${esc(email)}</a> directly.</p>
+      <p class="form-note center-text"><span data-i18n="contact.note1">This form does not store anything on this site. Press send and your email app opens with your message ready to go. You can also write to</span> <a href="mailto:${esc(email)}">${esc(email)}</a> <span data-i18n="contact.note2">directly.</span></p>
     </form>
 
-    <p class="form-note center-text">Prefer email? Write to <a href="mailto:${esc(email)}">${esc(email)}</a>.</p>
+    <p class="form-note center-text"><span data-i18n="contact.prefer">Prefer email? Write to</span> <a href="mailto:${esc(email)}">${esc(email)}</a>.</p>
   </div>
 </section>`;
 
@@ -963,8 +1005,8 @@ function christmasGreetingCardsPage() {
     ];
 
     const faqHtml = faqs.map((faq, i) => `        <details class="faq-item"${i === 0 ? ' open' : ''}>
-          <summary>${esc(faq.q)}</summary>
-          <div class="faq-answer"><p>${esc(faq.a)}</p></div>
+          <summary data-i18n="xmas.faq.${i}.q">${esc(faq.q)}</summary>
+          <div class="faq-answer"><p data-i18n="xmas.faq.${i}.a">${esc(faq.a)}</p></div>
         </details>`).join('\n');
 
     const ctaUrl = href('create-greeting', { theme: 'christmas', template: 'santa-letter' });
@@ -974,12 +1016,12 @@ function christmasGreetingCardsPage() {
   <div class="container">
     <div class="center-box">
       ${breadcrumbsHtml([{ name: 'Christmas Greeting Cards', path: 'christmas-greeting-cards' }])}
-      <p class="eyebrow">🎄 Christmas e-cards</p>
-      <h1>Free Christmas Greeting Cards to Send Online</h1>
-      <p class="lead">Send a personalized Christmas e-card with falling snow, your own message and one shareable link. No sign-up, no postage and no waiting for the postman. 🎁</p>
+      <p class="eyebrow" data-i18n="xmas.eyebrow">🎄 Christmas e-cards</p>
+      <h1 data-i18n="xmas.title">Free Christmas Greeting Cards to Send Online</h1>
+      <p class="lead" data-i18n="xmas.lead">Send a personalized Christmas e-card with falling snow, your own message and one shareable link. No sign-up, no postage and no waiting for the postman. 🎁</p>
       <div class="cta-row">
-        <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}">Create a Christmas Card 🎄</a>
-        <a class="btn btn-gold btn-lg" href="#faq">Read the FAQ ✨</a>
+        <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}" data-i18n="xmas.cta1">Create a Christmas Card 🎄</a>
+        <a class="btn btn-gold btn-lg" href="#faq" data-i18n="xmas.ctaFaq">Read the FAQ ✨</a>
       </div>
     </div>
   </div>
@@ -988,53 +1030,53 @@ function christmasGreetingCardsPage() {
 <section class="section section-tight">
   <div class="container">
     <div class="article">
-      <p>Christmas is the season for warm words, and a greeting card is still one of the kindest ways to say "I am thinking of you". A digital Christmas card is just as personal as paper, but it arrives in seconds, costs nothing and can carry a little animation: gentle snow, a glowing greeting and a live countdown to the big day. ChristmasToNewYear makes free Christmas greeting cards that look lovely on any phone, tablet or computer.</p>
+      <p data-i18n="xmas.p1">Christmas is the season for warm words, and a greeting card is still one of the kindest ways to say "I am thinking of you". A digital Christmas card is just as personal as paper, but it arrives in seconds, costs nothing and can carry a little animation: gentle snow, a glowing greeting and a live countdown to the big day. ChristmasToNewYear makes free Christmas greeting cards that look lovely on any phone, tablet or computer.</p>
 
-      <h2>How to send a Christmas greeting card in three steps</h2>
+      <h2 data-i18n="xmas.h2a">How to send a Christmas greeting card in three steps</h2>
       <ol>
-        <li><strong>Pick a Christmas template.</strong> Choose Santa's Letter for a classic red-and-green look, Winter Wonderland for frosty whites and pines, Cozy Fireplace for candlelit warmth or Golden Bells for pine green and gold. You can also pick the combined <a href="${esc(href('templates'))}">Christmas to New Year template</a> if you want one card to cover both holidays.</li>
-        <li><strong>Write your message.</strong> Add the recipient's name, your name and up to 600 characters of your own words. Short and sweet works. Funny works. A line from the heart works best. Need help? Browse our <a href="${esc(href('christmas-messages'))}">Christmas messages for friends and family</a> and tap "Use this message" to fill the form for you.</li>
-        <li><strong>Share your link.</strong> Press the button and you land on your finished card with a share panel. Copy the link or send it in one tap to WhatsApp, Facebook, X or email. Your recipient opens the card and sees their name in lights.</li>
+        <li><strong data-i18n="xmas.li1a">Pick a Christmas template.</strong> <span data-i18n="xmas.li1b">Choose Santa's Letter for a classic red-and-green look, Winter Wonderland for frosty whites and pines, Cozy Fireplace for candlelit warmth or Golden Bells for pine green and gold. You can also pick the combined</span> <a href="${esc(href('templates'))}" data-i18n="xmas.li1link">Christmas to New Year template</a> <span data-i18n="xmas.li1c">if you want one card to cover both holidays.</span></li>
+        <li><strong data-i18n="xmas.li2a">Write your message.</strong> <span data-i18n="xmas.li2b">Add the recipient's name, your name and up to 600 characters of your own words. Short and sweet works. Funny works. A line from the heart works best. Need help? Browse our</span> <a href="${esc(href('christmas-messages'))}" data-i18n="xmas.li2link">Christmas messages for friends and family</a> <span data-i18n="xmas.li2c">and tap "Use this message" to fill the form for you.</span></li>
+        <li><strong data-i18n="xmas.li3a">Share your link.</strong> <span data-i18n="xmas.li3b">Press the button and you land on your finished card with a share panel. Copy the link or send it in one tap to WhatsApp, Facebook, X or email. Your recipient opens the card and sees their name in lights.</span></li>
       </ol>
 
-      <h2>Animated Christmas e-cards with falling snow</h2>
-      <p>Every Christmas card on the site is animated. Snowflakes drift across the screen while the greeting appears in a design that matches the template you chose. The card also shows how many days are left until Christmas, counting down in days, hours, minutes and seconds. On December 25 the card says "Merry Christmas!" and then turns its attention to New Year. If a visitor prefers less motion, the animation switches off automatically for anyone whose device asks for reduced motion.</p>
+      <h2 data-i18n="xmas.h2b">Animated Christmas e-cards with falling snow</h2>
+      <p data-i18n="xmas.p2">Every Christmas card on the site is animated. Snowflakes drift across the screen while the greeting appears in a design that matches the template you chose. The card also shows how many days are left until Christmas, counting down in days, hours, minutes and seconds. On December 25 the card says "Merry Christmas!" and then turns its attention to New Year. If a visitor prefers less motion, the animation switches off automatically for anyone whose device asks for reduced motion.</p>
 
-      <h2>Christmas card ideas for everyone on your list</h2>
-      <p>A Christmas card sounds better when it sounds like you. Here are a few directions to try:</p>
+      <h2 data-i18n="xmas.h2c">Christmas card ideas for everyone on your list</h2>
+      <p data-i18n="xmas.p3">A Christmas card sounds better when it sounds like you. Here are a few directions to try:</p>
       <ul>
-        <li><strong>For family:</strong> mention a tradition only you share, like the long dinner, the board game that always ends in laughter or Grandma's cookies.</li>
-        <li><strong>For friends:</strong> thank them for a year of inside jokes and late-night talks, and wish them a cozy break.</li>
-        <li><strong>For coworkers:</strong> keep it warm and simple: a calm holiday, a quiet inbox and a brilliant new year.</li>
-        <li><strong>For a faithful or reflective tone:</strong> focus on hope, peace and light.</li>
-        <li><strong>For a laugh:</strong> a playful one-liner about cookies, socks or Santa's list works every time.</li>
+        <li><strong data-i18n="xmas.liCa">For family:</strong> <span data-i18n="xmas.liCb">mention a tradition only you share, like the long dinner, the board game that always ends in laughter or Grandma's cookies.</span></li>
+        <li><strong data-i18n="xmas.liDa">For friends:</strong> <span data-i18n="xmas.liDb">thank them for a year of inside jokes and late-night talks, and wish them a cozy break.</span></li>
+        <li><strong data-i18n="xmas.liEa">For coworkers:</strong> <span data-i18n="xmas.liEb">keep it warm and simple: a calm holiday, a quiet inbox and a brilliant new year.</span></li>
+        <li><strong data-i18n="xmas.liFa">For a faithful or reflective tone:</strong> <span data-i18n="xmas.liFb">focus on hope, peace and light.</span></li>
+        <li><strong data-i18n="xmas.liGa">For a laugh:</strong> <span data-i18n="xmas.liGb">a playful one-liner about cookies, socks or Santa's list works every time.</span></li>
       </ul>
-      <p>Our <a href="${esc(href('christmas-messages'))}">Christmas message library</a> has ready-made examples for each of these ideas, grouped by recipient.</p>
+      <p><span data-i18n="xmas.p4a">Our</span> <a href="${esc(href('christmas-messages'))}" data-i18n="xmas.p4link">Christmas message library</a> <span data-i18n="xmas.p4b">has ready-made examples for each of these ideas, grouped by recipient.</span></p>
 
-      <h2>Why send a digital holiday card?</h2>
+      <h2 data-i18n="xmas.h2d">Why send a digital holiday card?</h2>
       <ul>
-        <li><strong>It is a true last-minute Christmas card.</strong> Create it on Christmas Eve and the link works the moment you send it.</li>
-        <li><strong>No postage, no printing, no stamps.</strong> One link reaches family across the country or across the world.</li>
-        <li><strong>It stays live after the big day.</strong> Cards remain open for ${EXPIRY_DAYS} days, so a Christmas card made in December keeps working through New Year and into early February.</li>
-        <li><strong>No sign-up and no tracking.</strong> There are no accounts, no cookies and no analytics scripts. Your card is built in your browser from the link itself.</li>
-        <li><strong>Personalized Christmas cards online, made simple.</strong> Two names, one message and a template of your choice. That is all it takes.</li>
+        <li><strong data-i18n="xmas.liHa">It is a true last-minute Christmas card.</strong> <span data-i18n="xmas.liHb">Create it on Christmas Eve and the link works the moment you send it.</span></li>
+        <li><strong data-i18n="xmas.liIa">No postage, no printing, no stamps.</strong> <span data-i18n="xmas.liIb">One link reaches family across the country or across the world.</span></li>
+        <li><strong data-i18n="xmas.liJa">It stays live after the big day.</strong> <span data-i18n="xmas.liJb">Cards remain open for ${EXPIRY_DAYS} days, so a Christmas card made in December keeps working through New Year and into early February.</span></li>
+        <li><strong data-i18n="xmas.liKa">No sign-up and no tracking.</strong> <span data-i18n="xmas.liKb">There are no accounts, no cookies and no analytics scripts. Your card is built in your browser from the link itself.</span></li>
+        <li><strong data-i18n="xmas.liLa">Personalized Christmas cards online, made simple.</strong> <span data-i18n="xmas.liLb">Two names, one message and a template of your choice. That is all it takes.</span></li>
       </ul>
 
       <div class="cta-panel center-box">
-        <h2>Send your Christmas greetings online 🎄</h2>
-        <p>Write it, preview it, share it. Your free animated Christmas e-card is ready in under a minute.</p>
+        <h2 data-i18n="xmas.ctaPanelTitle">Send your Christmas greetings online 🎄</h2>
+        <p data-i18n="xmas.ctaPanelText">Write it, preview it, share it. Your free animated Christmas e-card is ready in under a minute.</p>
         <div class="cta-row">
-          <a class="btn btn-gold btn-lg" href="${esc(ctaUrl)}">Create Your Christmas Card 🎁</a>
-          <a class="btn btn-ghost" href="${esc(href('christmas-messages'))}">Browse Christmas Messages ✨</a>
+          <a class="btn btn-gold btn-lg" href="${esc(ctaUrl)}" data-i18n="xmas.ctaPanelBtn">Create Your Christmas Card 🎁</a>
+          <a class="btn btn-ghost" href="${esc(href('christmas-messages'))}" data-i18n="xmas.ctaPanelGhost">Browse Christmas Messages ✨</a>
         </div>
       </div>
 
-      <h2 id="faq">Frequently asked questions about Christmas e-cards</h2>
+      <h2 id="faq" data-i18n="xmas.faqTitle">Frequently asked questions about Christmas e-cards</h2>
       <div class="faq-list">
 ${faqHtml}
       </div>
 
-      <p class="more-links">Planning ahead for the new year? See our <a href="${esc(href('new-year-greeting-cards'))}">free New Year greeting cards</a> and <a href="${esc(href('new-year-wishes'))}">New Year wishes 2027</a>, or browse the full <a href="${esc(href('templates'))}">template gallery</a>.</p>
+      <p class="more-links"><span data-i18n="xmas.more1">Planning ahead for the new year? See our</span> <a href="${esc(href('new-year-greeting-cards'))}" data-i18n="xmas.moreLink1">free New Year greeting cards</a> <span data-i18n="xmas.more2">and</span> <a href="${esc(href('new-year-wishes'))}" data-i18n="xmas.moreLink2">New Year wishes 2027</a><span data-i18n="xmas.more3">, or browse the full</span> <a href="${esc(href('templates'))}" data-i18n="xmas.moreLink3">template gallery</a><span data-i18n="xmas.more4">.</span></p>
     </div>
   </div>
 </section>`;
@@ -1088,8 +1130,8 @@ function newYearGreetingCardsPage() {
     ];
 
     const faqHtml = faqs.map((faq, i) => `        <details class="faq-item"${i === 0 ? ' open' : ''}>
-          <summary>${esc(faq.q)}</summary>
-          <div class="faq-answer"><p>${esc(faq.a)}</p></div>
+          <summary data-i18n="ny.faq.${i}.q">${esc(faq.q)}</summary>
+          <div class="faq-answer"><p data-i18n="ny.faq.${i}.a">${esc(faq.a)}</p></div>
         </details>`).join('\n');
 
     const ctaUrl = href('create-greeting', { theme: 'newyear', template: 'midnight-countdown' });
@@ -1099,12 +1141,12 @@ function newYearGreetingCardsPage() {
   <div class="container">
     <div class="center-box">
       ${breadcrumbsHtml([{ name: 'New Year Greeting Cards', path: 'new-year-greeting-cards' }])}
-      <p class="eyebrow">🎆 New Year e-cards</p>
-      <h1>Free New Year Greeting Cards for 2027</h1>
-      <p class="lead">Count down to midnight with a personalized New Year e-card. Fireworks, champagne gold, your wishes for 2027 and one link to share with everyone you love. 🥂</p>
+      <p class="eyebrow" data-i18n="ny.eyebrow">🎆 New Year e-cards</p>
+      <h1 data-i18n="ny.title">Free New Year Greeting Cards for 2027</h1>
+      <p class="lead" data-i18n="ny.lead">Count down to midnight with a personalized New Year e-card. Fireworks, champagne gold, your wishes for 2027 and one link to share with everyone you love. 🥂</p>
       <div class="cta-row">
-        <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}">Create a New Year Card 🎆</a>
-        <a class="btn btn-gold btn-lg" href="#faq">Read the FAQ ✨</a>
+        <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}" data-i18n="ny.cta1">Create a New Year Card 🎆</a>
+        <a class="btn btn-gold btn-lg" href="#faq" data-i18n="ny.ctaFaq">Read the FAQ ✨</a>
       </div>
     </div>
   </div>
@@ -1113,52 +1155,52 @@ function newYearGreetingCardsPage() {
 <section class="section section-tight">
   <div class="container">
     <div class="article">
-      <p>New Year's Eve is loud, bright and over in a blink. A greeting card lets you hold on to the feeling a little longer and tell someone how much you hope for their year ahead. ChristmasToNewYear makes free New Year greeting cards for 2027 that arrive instantly, cost nothing and look like a little celebration on the screen: midnight navy, champagne gold and fireworks that burst above your message.</p>
+      <p data-i18n="ny.p1">New Year's Eve is loud, bright and over in a blink. A greeting card lets you hold on to the feeling a little longer and tell someone how much you hope for their year ahead. ChristmasToNewYear makes free New Year greeting cards for 2027 that arrive instantly, cost nothing and look like a little celebration on the screen: midnight navy, champagne gold and fireworks that burst above your message.</p>
 
-      <h2>How to send a Happy New Year 2027 card</h2>
+      <h2 data-i18n="ny.h2a">How to send a Happy New Year 2027 card</h2>
       <ol>
-        <li><strong>Choose a New Year template.</strong> Midnight Countdown keeps it classic with navy and gold, Champagne Toast adds silver sparkle, Firework Finale fills the sky with bursts of pink and gold, and Neon Midnight brings a bold hot pink glow. The combined <a href="${esc(href('templates'))}">Christmas to New Year template</a> blends snow and fireworks for one card that covers both holidays.</li>
-        <li><strong>Write your New Year wishes.</strong> Add the recipient's name, your name and up to 600 characters for 2027. A short wish is perfect. A funny resolution or a heartfelt thank-you for the past year works even better. Our <a href="${esc(href('new-year-wishes'))}">New Year wishes 2027 page</a> has ready-to-use messages you can drop into the form in one tap.</li>
-        <li><strong>Share the link.</strong> Copy your card link or send it straight to WhatsApp, Facebook, X or email. Send it before midnight as a countdown, or on January 1 as the first hello of the year.</li>
+        <li><strong data-i18n="ny.li1a">Choose a New Year template.</strong> <span data-i18n="ny.li1b">Midnight Countdown keeps it classic with navy and gold, Champagne Toast adds silver sparkle, Firework Finale fills the sky with bursts of pink and gold, and Neon Midnight brings a bold hot pink glow. The combined</span> <a href="${esc(href('templates'))}" data-i18n="ny.li1link">Christmas to New Year template</a> <span data-i18n="ny.li1c">blends snow and fireworks for one card that covers both holidays.</span></li>
+        <li><strong data-i18n="ny.li2a">Write your New Year wishes.</strong> <span data-i18n="ny.li2b">Add the recipient's name, your name and up to 600 characters for 2027. A short wish is perfect. A funny resolution or a heartfelt thank-you for the past year works even better. Our</span> <a href="${esc(href('new-year-wishes'))}" data-i18n="ny.li2link">New Year wishes 2027 page</a> <span data-i18n="ny.li2c">has ready-to-use messages you can drop into the form in one tap.</span></li>
+        <li><strong data-i18n="ny.li3a">Share the link.</strong> <span data-i18n="ny.li3b">Copy your card link or send it straight to WhatsApp, Facebook, X or email. Send it before midnight as a countdown, or on January 1 as the first hello of the year.</span></li>
       </ol>
 
-      <h2>Fireworks, gold and a live countdown to midnight</h2>
-      <p>Every New Year card is animated. Fireworks launch and bloom across the screen in champagne gold, silver and hot pink while the card counts down to January 1 in days, hours, minutes and seconds. On New Year's Day the countdown gives way to "Happy New Year!" and the celebration stays on screen. Visitors who prefer less motion get a calm, still version automatically.</p>
+      <h2 data-i18n="ny.h2b">Fireworks, gold and a live countdown to midnight</h2>
+      <p data-i18n="ny.p2">Every New Year card is animated. Fireworks launch and bloom across the screen in champagne gold, silver and hot pink while the card counts down to January 1 in days, hours, minutes and seconds. On New Year's Day the countdown gives way to "Happy New Year!" and the celebration stays on screen. Visitors who prefer less motion get a calm, still version automatically.</p>
 
-      <h2>New Year card ideas for 2027</h2>
+      <h2 data-i18n="ny.h2c">New Year card ideas for 2027</h2>
       <ul>
-        <li><strong>For family:</strong> thank them for the year that is ending and wish for health, laughter and more dinners together in 2027.</li>
-        <li><strong>For friends:</strong> raise a glass to the memories you made in 2026 and to the adventures waiting in 2027.</li>
-        <li><strong>For coworkers:</strong> keep it kind and upbeat: calm calendars, great projects and early finishes.</li>
-        <li><strong>For a hopeful, reflective tone:</strong> wish for peace, grace and quiet joy in the new year.</li>
-        <li><strong>For a laugh:</strong> a playful line about resolutions, snooze buttons or the gym membership you never use.</li>
+        <li><strong data-i18n="ny.liCa">For family:</strong> <span data-i18n="ny.liCb">thank them for the year that is ending and wish for health, laughter and more dinners together in 2027.</span></li>
+        <li><strong data-i18n="ny.liDa">For friends:</strong> <span data-i18n="ny.liDb">raise a glass to the memories you made in 2026 and to the adventures waiting in 2027.</span></li>
+        <li><strong data-i18n="ny.liEa">For coworkers:</strong> <span data-i18n="ny.liEb">keep it kind and upbeat: calm calendars, great projects and early finishes.</span></li>
+        <li><strong data-i18n="ny.liFa">For a hopeful, reflective tone:</strong> <span data-i18n="ny.liFb">wish for peace, grace and quiet joy in the new year.</span></li>
+        <li><strong data-i18n="ny.liGa">For a laugh:</strong> <span data-i18n="ny.liGb">a playful line about resolutions, snooze buttons or the gym membership you never use.</span></li>
       </ul>
-      <p>Find a ready-made message for each idea in our <a href="${esc(href('new-year-wishes'))}">New Year wishes 2027 library</a>.</p>
+      <p><span data-i18n="ny.p4a">Find a ready-made message for each idea in our</span> <a href="${esc(href('new-year-wishes'))}" data-i18n="ny.p4link">New Year wishes 2027 library</a><span data-i18n="ny.p4b">.</span></p>
 
-      <h2>Why send a digital New Year e-card?</h2>
+      <h2 data-i18n="ny.h2d">Why send a digital New Year e-card?</h2>
       <ul>
-        <li><strong>Perfect at midnight.</strong> Create it in seconds and send it the moment the clock strikes twelve.</li>
-        <li><strong>No postage and no printing.</strong> One link reaches friends and family anywhere in the world.</li>
-        <li><strong>It stays open after the party.</strong> Every card remains live for ${EXPIRY_DAYS} days, so a New Year card made on December 31 works all through January.</li>
-        <li><strong>No sign-up and no tracking.</strong> Just a simple form that builds your card in the browser. There are no analytics and nothing is stored on a server.</li>
-        <li><strong>Personal and private.</strong> Your card lives on its own link, is not listed on the site and is kept out of search results.</li>
+        <li><strong data-i18n="ny.liHa">Perfect at midnight.</strong> <span data-i18n="ny.liHb">Create it in seconds and send it the moment the clock strikes twelve.</span></li>
+        <li><strong data-i18n="ny.liIa">No postage and no printing.</strong> <span data-i18n="ny.liIb">One link reaches friends and family anywhere in the world.</span></li>
+        <li><strong data-i18n="ny.liJa">It stays open after the party.</strong> <span data-i18n="ny.liJb">Every card remains live for ${EXPIRY_DAYS} days, so a New Year card made on December 31 works all through January.</span></li>
+        <li><strong data-i18n="ny.liKa">No sign-up and no tracking.</strong> <span data-i18n="ny.liKb">Just a simple form that builds your card in the browser. There are no analytics and nothing is stored on a server.</span></li>
+        <li><strong data-i18n="ny.liLa">Personal and private.</strong> <span data-i18n="ny.liLb">Your card lives on its own link, is not listed on the site and is kept out of search results.</span></li>
       </ul>
 
       <div class="cta-panel center-box">
-        <h2>Send your New Year greetings online 🎆</h2>
-        <p>Three steps, one link and a sky full of fireworks for someone you love. Your free 2027 e-card is a minute away.</p>
+        <h2 data-i18n="ny.ctaPanelTitle">Send your New Year greetings online 🎆</h2>
+        <p data-i18n="ny.ctaPanelText">Three steps, one link and a sky full of fireworks for someone you love. Your free 2027 e-card is a minute away.</p>
         <div class="cta-row">
-          <a class="btn btn-gold btn-lg" href="${esc(ctaUrl)}">Create Your New Year Card 🥂</a>
-          <a class="btn btn-ghost" href="${esc(href('new-year-wishes'))}">Browse New Year Wishes ✨</a>
+          <a class="btn btn-gold btn-lg" href="${esc(ctaUrl)}" data-i18n="ny.ctaPanelBtn">Create Your New Year Card 🥂</a>
+          <a class="btn btn-ghost" href="${esc(href('new-year-wishes'))}" data-i18n="ny.ctaPanelGhost">Browse New Year Wishes ✨</a>
         </div>
       </div>
 
-      <h2 id="faq">Frequently asked questions about New Year e-cards</h2>
+      <h2 id="faq" data-i18n="ny.faqTitle">Frequently asked questions about New Year e-cards</h2>
       <div class="faq-list">
 ${faqHtml}
       </div>
 
-      <p class="more-links">Still sending Christmas cards too? Visit our <a href="${esc(href('christmas-greeting-cards'))}">free Christmas greeting cards</a> page and <a href="${esc(href('christmas-messages'))}">Christmas messages</a> library, or see all designs in the <a href="${esc(href('templates'))}">template gallery</a>.</p>
+      <p class="more-links"><span data-i18n="ny.more1">Still sending Christmas cards too? Visit our</span> <a href="${esc(href('christmas-greeting-cards'))}" data-i18n="ny.moreLink1">free Christmas greeting cards</a> <span data-i18n="ny.more2">page and</span> <a href="${esc(href('christmas-messages'))}" data-i18n="ny.moreLink2">Christmas messages</a> <span data-i18n="ny.more3">library, or see all designs in the</span> <a href="${esc(href('templates'))}" data-i18n="ny.moreLink3">template gallery</a><span data-i18n="ny.more4">.</span></p>
     </div>
   </div>
 </section>`;
@@ -1182,14 +1224,15 @@ ${faqHtml}
 function messageGroupsHtml(groups, opts) {
     return Object.keys(groups).map((key) => {
         const group = groups[key];
+        const labelKey = key === 'religious' ? `${opts.i18n}.religious` : `messages.group.${key}`;
         const cards = group.items.map((text) => `            <article class="message-card">
                 <blockquote>${esc(text)}</blockquote>
-                <a class="btn btn-gold btn-sm" href="${esc(href('create-greeting', { theme: opts.theme, template: opts.template, message: text }))}">Use this message<span class="sr-only"> (${esc(group.label)})</span> ${opts.emoji}</a>
+                <a class="btn btn-gold btn-sm" data-msg-link data-msg-theme="${esc(opts.theme)}" data-msg-template="${esc(opts.template)}" href="${esc(href('create-greeting', { theme: opts.theme, template: opts.template, message: text }))}"><span data-i18n="messages.use">Use this message</span><span class="sr-only"> (<span data-i18n="${esc(labelKey)}">${esc(group.label)}</span>)</span> ${opts.emoji}</a>
               </article>`).join('\n');
         return `        <section class="message-group" id="group-${esc(key)}">
-          <h2>${esc(group.label)}</h2>
-          <p>${esc(group.intro)}</p>
-          <div class="message-grid">
+          <h2 data-i18n="${esc(labelKey)}">${esc(group.label)}</h2>
+          <p data-i18n="${esc(opts.i18n)}.${esc(key)}.intro">${esc(group.intro)}</p>
+          <div class="message-grid" data-msg-grid="${esc(opts.lib)}.${esc(key)}">
 ${cards}
           </div>
         </section>`;
@@ -1198,19 +1241,19 @@ ${cards}
 
 function christmasMessagesPage() {
     const ctaUrl = href('create-greeting', { theme: 'christmas', template: 'santa-letter' });
-    const groupsHtml = messageGroupsHtml(CHRISTMAS_GROUPS, { theme: 'christmas', template: 'santa-letter', emoji: '🎁' });
+    const groupsHtml = messageGroupsHtml(CHRISTMAS_GROUPS, { theme: 'christmas', template: 'santa-letter', emoji: '🎁', lib: 'christmas', i18n: 'messages.xmas' });
 
     const content = `
 <section class="section page-head">
   <div class="container">
     <div class="center-box">
       ${breadcrumbsHtml([{ name: 'Christmas Messages', path: 'christmas-messages' }])}
-      <p class="eyebrow">💌 ${CHRISTMAS_TOTAL} original messages</p>
-      <h1>Christmas Messages for Friends &amp; Family</h1>
-      <p class="lead">Find the right words for your Christmas card, then send them in a free animated card with falling snow. Tap "Use this message" and the card maker opens with your chosen words already filled in. 🎁</p>
+      <p class="eyebrow" data-i18n="messages.christmas.eyebrow">💌 ${CHRISTMAS_TOTAL} original messages</p>
+      <h1 data-i18n="messages.christmas.title">Christmas Messages for Friends &amp; Family</h1>
+      <p class="lead" data-i18n="messages.christmas.lead">Find the right words for your Christmas card, then send them in a free animated card with falling snow. Tap "Use this message" and the card maker opens with your chosen words already filled in. 🎁</p>
       <div class="cta-row">
-        <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}">Create a Christmas Card 🎄</a>
-        <a class="btn btn-gold btn-lg" href="${esc(href('christmas-greeting-cards'))}">Free Christmas E-Cards ✨</a>
+        <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}" data-i18n="messages.christmas.cta1">Create a Christmas Card 🎄</a>
+        <a class="btn btn-gold btn-lg" href="${esc(href('christmas-greeting-cards'))}" data-i18n="messages.christmas.cta2">Free Christmas E-Cards ✨</a>
       </div>
     </div>
   </div>
@@ -1219,21 +1262,21 @@ function christmasMessagesPage() {
 <section class="section section-tight">
   <div class="container">
     <div class="article">
-      <p>Sometimes the hardest part of sending a Christmas card is knowing what to write. This page gives you ${CHRISTMAS_TOTAL} original Christmas messages for family, friends, coworkers and everyone in between. Each one is free to use and fits inside a ChristmasToNewYear card. They work just as well in a text message, an email or a paper card. Swap in a name, add an emoji or mix two messages together to make it sound like you.</p>
-      <p><strong>How to use a message:</strong> press "Use this message" under the one you like. The card maker opens with the text in the message box. Then add the recipient's name and your own name, pick a template and share your link. You can edit the message as much as you like before you send it.</p>
+      <p data-i18n="messages.christmas.p1">Sometimes the hardest part of sending a Christmas card is knowing what to write. This page gives you ${CHRISTMAS_TOTAL} original Christmas messages for family, friends, coworkers and everyone in between. Each one is free to use and fits inside a ChristmasToNewYear card. They work just as well in a text message, an email or a paper card. Swap in a name, add an emoji or mix two messages together to make it sound like you.</p>
+      <p><strong data-i18n="messages.christmas.p2a">How to use a message:</strong> <span data-i18n="messages.christmas.p2b">press "Use this message" under the one you like. The card maker opens with the text in the message box. Then add the recipient's name and your own name, pick a template and share your link. You can edit the message as much as you like before you send it.</span></p>
 
 ${groupsHtml}
 
       <div class="cta-panel center-box">
-        <h2>Turn your message into a card 🎄</h2>
-        <p>Pick a Christmas template, paste your favourite message and share one link. It takes less than a minute and costs nothing.</p>
+        <h2 data-i18n="messages.christmas.ctaTitle">Turn your message into a card 🎄</h2>
+        <p data-i18n="messages.christmas.ctaText">Pick a Christmas template, paste your favourite message and share one link. It takes less than a minute and costs nothing.</p>
         <div class="cta-row">
-          <a class="btn btn-gold btn-lg" href="${esc(ctaUrl)}">Create Your Christmas Card 🎁</a>
-          <a class="btn btn-ghost" href="${esc(href('templates'))}">See All Templates ✨</a>
+          <a class="btn btn-gold btn-lg" href="${esc(ctaUrl)}" data-i18n="messages.christmas.ctaBtn">Create Your Christmas Card 🎁</a>
+          <a class="btn btn-ghost" href="${esc(href('templates'))}" data-i18n="messages.christmas.seeAll">See All Templates ✨</a>
         </div>
       </div>
 
-      <p class="more-links">More holiday ideas: <a href="${esc(href('christmas-greeting-cards'))}">free Christmas greeting cards</a>, <a href="${esc(href('new-year-wishes'))}">New Year wishes 2027</a> and <a href="${esc(href('new-year-greeting-cards'))}">free New Year greeting cards</a>.</p>
+      <p class="more-links"><span data-i18n="messages.more1">More holiday ideas:</span> <a href="${esc(href('christmas-greeting-cards'))}" data-i18n="messages.christmas.moreLink1">free Christmas greeting cards</a>, <a href="${esc(href('new-year-wishes'))}" data-i18n="messages.christmas.moreLink2">New Year wishes 2027</a> <span data-i18n="messages.moreAnd">and</span> <a href="${esc(href('new-year-greeting-cards'))}" data-i18n="messages.christmas.moreLink3">free New Year greeting cards</a>.</p>
     </div>
   </div>
 </section>`;
@@ -1251,19 +1294,19 @@ ${groupsHtml}
 
 function newYearWishesPage() {
     const ctaUrl = href('create-greeting', { theme: 'newyear', template: 'midnight-countdown' });
-    const groupsHtml = messageGroupsHtml(NEW_YEAR_GROUPS, { theme: 'newyear', template: 'midnight-countdown', emoji: '🥂' });
+    const groupsHtml = messageGroupsHtml(NEW_YEAR_GROUPS, { theme: 'newyear', template: 'midnight-countdown', emoji: '🥂', lib: 'newyear', i18n: 'messages.ny' });
 
     const content = `
 <section class="section page-head">
   <div class="container">
     <div class="center-box">
       ${breadcrumbsHtml([{ name: 'New Year Wishes 2027', path: 'new-year-wishes' }])}
-      <p class="eyebrow">🥂 ${NEW_YEAR_TOTAL} original wishes for 2027</p>
-      <h1>New Year Wishes 2027 for Friends &amp; Family</h1>
-      <p class="lead">Start 2027 with the right words. Pick a wish for family, friends, coworkers or your whole group chat, then send it in a free animated New Year card with fireworks. Tap "Use this message" to open the card maker with the text ready to go. 🎆</p>
+      <p class="eyebrow" data-i18n="messages.newyear.eyebrow">🥂 ${NEW_YEAR_TOTAL} original wishes for 2027</p>
+      <h1 data-i18n="messages.newyear.title">New Year Wishes 2027 for Friends &amp; Family</h1>
+      <p class="lead" data-i18n="messages.newyear.lead">Start 2027 with the right words. Pick a wish for family, friends, coworkers or your whole group chat, then send it in a free animated New Year card with fireworks. Tap "Use this message" to open the card maker with the text ready to go. 🎆</p>
       <div class="cta-row">
-        <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}">Create a New Year Card 🎆</a>
-        <a class="btn btn-gold btn-lg" href="${esc(href('new-year-greeting-cards'))}">Free New Year E-Cards ✨</a>
+        <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}" data-i18n="messages.newyear.cta1">Create a New Year Card 🎆</a>
+        <a class="btn btn-gold btn-lg" href="${esc(href('new-year-greeting-cards'))}" data-i18n="messages.newyear.cta2">Free New Year E-Cards ✨</a>
       </div>
     </div>
   </div>
@@ -1272,21 +1315,21 @@ function newYearWishesPage() {
 <section class="section section-tight">
   <div class="container">
     <div class="article">
-      <p>The clock is counting down to 2027, and a short, thoughtful message is the easiest gift you can give. This page collects ${NEW_YEAR_TOTAL} original New Year wishes for 2027, grouped by who you are writing to. Every wish is free to use and fits inside a ChristmasToNewYear card. You can also paste one into a text, a social post or a paper card. Change a name, add an emoji or blend two wishes to make it your own.</p>
-      <p><strong>How to use a wish:</strong> press "Use this message" under the one you like. The card maker opens with the text in the message box and the New Year style already selected. Add the recipient's name and your own name, choose a template and share your link before midnight.</p>
+      <p data-i18n="messages.newyear.p1">The clock is counting down to 2027, and a short, thoughtful message is the easiest gift you can give. This page collects ${NEW_YEAR_TOTAL} original New Year wishes for 2027, grouped by who you are writing to. Every wish is free to use and fits inside a ChristmasToNewYear card. You can also paste one into a text, a social post or a paper card. Change a name, add an emoji or blend two wishes to make it your own.</p>
+      <p><strong data-i18n="messages.newyear.p2a">How to use a wish:</strong> <span data-i18n="messages.newyear.p2b">press "Use this message" under the one you like. The card maker opens with the text in the message box and the New Year style already selected. Add the recipient's name and your own name, choose a template and share your link before midnight.</span></p>
 
 ${groupsHtml}
 
       <div class="cta-panel center-box">
-        <h2>Turn your wish into a card 🎆</h2>
-        <p>Choose a navy-and-gold New Year template, paste your favourite wish and share one link. Fireworks included.</p>
+        <h2 data-i18n="messages.newyear.ctaTitle">Turn your wish into a card 🎆</h2>
+        <p data-i18n="messages.newyear.ctaText">Choose a navy-and-gold New Year template, paste your favourite wish and share one link. Fireworks included.</p>
         <div class="cta-row">
-          <a class="btn btn-gold btn-lg" href="${esc(ctaUrl)}">Create Your New Year Card 🥂</a>
-          <a class="btn btn-ghost" href="${esc(href('templates'))}">See All Templates ✨</a>
+          <a class="btn btn-gold btn-lg" href="${esc(ctaUrl)}" data-i18n="messages.newyear.ctaBtn">Create Your New Year Card 🥂</a>
+          <a class="btn btn-ghost" href="${esc(href('templates'))}" data-i18n="messages.newyear.seeAll">See All Templates ✨</a>
         </div>
       </div>
 
-      <p class="more-links">More holiday ideas: <a href="${esc(href('new-year-greeting-cards'))}">free New Year greeting cards</a>, <a href="${esc(href('christmas-messages'))}">Christmas messages for friends and family</a> and <a href="${esc(href('christmas-greeting-cards'))}">free Christmas greeting cards</a>.</p>
+      <p class="more-links"><span data-i18n="messages.more1">More holiday ideas:</span> <a href="${esc(href('new-year-greeting-cards'))}" data-i18n="messages.newyear.moreLink1">free New Year greeting cards</a>, <a href="${esc(href('christmas-messages'))}" data-i18n="messages.newyear.moreLink2">Christmas messages for friends and family</a> <span data-i18n="messages.moreAnd">and</span> <a href="${esc(href('christmas-greeting-cards'))}" data-i18n="messages.newyear.moreLink3">free Christmas greeting cards</a>.</p>
     </div>
   </div>
 </section>`;
@@ -1310,13 +1353,13 @@ function notFoundSectionHtml(opts) {
     return `<section class="section not-found-section"${opts.hidden ? ' hidden' : ''}${opts.id ? ` id="${esc(opts.id)}"` : ''}>
   <div class="container center-box not-found">
     <p class="nf-code" aria-hidden="true">404</p>
-    <h1 class="not-found-heading">${esc(opts.heading)}</h1>
-    <p class="not-found-text">${esc(opts.text)}</p>
+    <h1 class="not-found-heading" data-i18n="${esc(opts.headingKey || '')}">${esc(opts.heading)}</h1>
+    <p class="not-found-text" data-i18n="${esc(opts.textKey || '')}">${esc(opts.text)}</p>
     <div class="cta-row">
-      <a class="btn btn-gold" href="${esc(href(''))}">🎄 Back to Home</a>
-      <a class="btn btn-primary" href="${esc(href('create-greeting'))}">Create a Holiday Greeting 🎁</a>${sponsoredHtml}
+      <a class="btn btn-gold" href="${esc(href(''))}" data-i18n="nf.backHome">🎄 Back to Home</a>
+      <a class="btn btn-primary" href="${esc(href('create-greeting'))}" data-i18n="nf.createHoliday">Create a Holiday Greeting 🎁</a>${sponsoredHtml}
     </div>
-    <p class="nf-hint">✨ Good to know: every card link stays live for ${EXPIRY_DAYS} days. Expired or unknown links land here.</p>
+    <p class="nf-hint" data-i18n="nf.hint">✨ Good to know: every card link stays live for ${EXPIRY_DAYS} days. Expired or unknown links land here.</p>
   </div>
 </section>`;
 }
@@ -1329,6 +1372,8 @@ function cardPage() {
       id: 'card-not-found',
       hidden: true,
       partner: false,
+      headingKey: 'nf.cardHeading',
+      textKey: 'nf.cardText',
       heading: '🎄🎆 This card has expired or never existed',
       text: 'The link may be mistyped, or the card has reached the end of its life. Greetings stay live for ' + EXPIRY_DAYS + ' days. Why not send a fresh one?'
   })}
@@ -1339,10 +1384,10 @@ function cardPage() {
         <span class="gift-body"><span class="gift-ribbon-v"></span></span>
         <span class="gift-lid"><span class="gift-lid-ribbon"></span><span class="gift-bow"></span></span>
       </span>
-      <span class="gift-hint" id="gift-hint">Tap to open your gift</span>
+      <span class="gift-hint" id="gift-hint" data-i18n="card.giftHint">Tap to open your gift</span>
     </button>
     <span class="gift-progress" aria-hidden="true"><span class="gift-dot"></span><span class="gift-dot"></span><span class="gift-dot"></span></span>
-    <a class="gift-skip" id="gift-skip" href="#card-title">Skip and show my card</a>
+    <a class="gift-skip" id="gift-skip" href="#card-title" data-i18n="card.giftSkip">Skip and show my card</a>
   </div>
   <p class="sr-only" id="gift-status" role="status" aria-live="polite" aria-atomic="true"></p>
 
@@ -1356,8 +1401,8 @@ function cardPage() {
   </article>
 
   <div class="cta-row card-actions card-part" hidden>
-    <a class="btn btn-gold" href="${esc(href('create-greeting'))}">Create your own card 🎁</a>
-    <a class="btn btn-ghost" href="${esc(href(''))}">Back to home 🎄</a>
+    <a class="btn btn-gold" href="${esc(href('create-greeting'))}" data-i18n="card.createOwn">Create your own card 🎁</a>
+    <a class="btn btn-ghost" href="${esc(href(''))}" data-i18n="card.backHome">Back to home 🎄</a>
   </div>
 </div>`;
 
@@ -1380,6 +1425,8 @@ function cardPage() {
 function notFoundPage() {
     const content = `
 ${notFoundSectionHtml({
+    headingKey: 'nf.404heading',
+    textKey: 'nf.404text',
     heading: "🎄🎆 Oops! Lost in the holiday rush",
     text: "Santa's sleigh and the New Year countdown both took a detour! The page you are looking for does not exist, or the card link has expired."
 })}`;

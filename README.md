@@ -47,6 +47,23 @@ Notes:
 
 The countdown on the home page and the card page uses the visitor's local time zone. December 25: "Merry Christmas!", then counts to January 1; January: "Happy New Year!"; otherwise it counts down to Christmas. The heading and the days box always use the same remaining time. The logic lives in `computeCountdown()` in `assets/js/data.js` and is shared by the browser and the build script.
 
+### Languages
+
+The site has a language dropdown in the header of every page, including the card page. Languages: English (default), Español, Français, Deutsch, Português, Italiano and Nederlands.
+
+- `assets/js/i18n.js` — reads the saved language from `localStorage` (`ctny_lang`), swaps text for the matching dictionary with `textContent`, updates `placeholder`, `aria-label` and `title` attributes, sets `<html lang>`, and fires a `ctny:langchange` event. A missing key falls back to English. English text stays in the HTML, so the site still works when JavaScript is off.
+- `assets/js/lang/{en,es,fr,de,pt,it,nl}.js` — one dictionary per language. Every non-English file has the same keys as `en.js`.
+- Markup uses `data-i18n="key"` for text, and `data-i18n-placeholder`, `data-i18n-aria`, `data-i18n-title` for attributes.
+- Countdown text and card greetings use `CTNY_I18N.t()` with `Intl.PluralRules` for plural forms.
+- Message libraries: English shows all 42 messages on each page. Each other language translates the first 3 messages of every group (18 per library) in `msg.christmas.<group>.items` and `msg.newyear.<group>.items`; the message page shows those translated cards and hides the rest.
+
+To edit translations, change the matching file in `assets/js/lang/`, then rebuild so the `?v=` hashes refresh. To check that every page key exists in all 7 dictionaries and that each language has at least 15 messages per library:
+
+```bash
+node tools/build.js
+node tools/check-i18n.js
+```
+
 ### Contact form
 
 The contact page does not store anything. Set one value in `assets/js/data.js`:
@@ -108,9 +125,12 @@ sitemap.xml, robots.txt        static SEO files
 assets/css/style.css           stylesheet
 assets/js/data.js              data, settings and countdown logic
 assets/js/main.js              page behaviour
+assets/js/i18n.js              language switcher and translation engine
+assets/js/lang/*.js            dictionaries: en, es, fr, de, pt, it, nl
 assets/favicon.svg             favicon
 assets/img/og-*.png            share images (1200×630)
 tools/build.js                 static site generator (Node, no packages)
+tools/check-i18n.js            i18n key and message count checker
 ```
 
 ## Testing checklist
