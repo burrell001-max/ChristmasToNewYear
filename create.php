@@ -206,6 +206,15 @@ require INCLUDES_PATH . '/header.php';
       </div>
       <p class="form-note center-text">Your card link stays live for <?= (int) $expiryDays ?> days. Share it with anyone you like. 🔗</p>
     </form>
+
+    <?php $createPartner = partner_link('Holiday deals', 'btn btn-gold btn-sm'); ?>
+    <?php if ($createPartner !== ''): ?>
+      <aside class="sponsored-box" aria-label="Sponsored offer">
+        <?= sponsored_tag() ?>
+        <p>Before you go: browse holiday deals from our partner.</p>
+        <?= $createPartner ?>
+      </aside>
+    <?php endif; ?>
   </div>
 </section>
 

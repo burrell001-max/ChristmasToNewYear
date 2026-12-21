@@ -52,10 +52,14 @@ require INCLUDES_PATH . '/header.php';
       <h2>What we do not do</h2>
       <ul>
         <li>No user accounts and no passwords.</li>
-        <li>No analytics, tracking pixels or advertising networks.</li>
-        <li>No third-party fonts, scripts or embeds. Everything loads from this site.</li>
+        <li>No analytics, tracking pixels or ad networks on our pages.</li>
+        <li>No third-party fonts, scripts or embeds. Everything on our pages loads from this site.</li>
         <li>No selling or sharing of personal data.</li>
       </ul>
+
+      <h2>Advertising and sponsored links</h2>
+      <p>Some pages include sponsored links to offers from a partner. Every one is clearly marked "Sponsored" or "Ad". These links are plain links: they open the partner site in a new tab only when you click them. They never open by themselves and are never added to the card links or share buttons you send to other people.</p>
+      <p>We do not send your card data, names or messages to partners. If you click a sponsored link, the partner site may use its own cookies or tracking under its own privacy policy. We may earn a commission when someone buys through a sponsored link, at no extra cost to you.</p>
 
       <h2>Server logs</h2>
       <p>Like almost every website, the web server records standard request logs (IP address, time, requested page and browser type) for security and troubleshooting. Ask your host about the retention period that applies to these logs.</p>

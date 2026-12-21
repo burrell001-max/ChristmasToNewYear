@@ -22,6 +22,10 @@ $expiryDays = card_expiry_days();
     <div class="cta-row">
       <a class="btn btn-gold" href="<?= e(url('')) ?>">🎄 Back to Home</a>
       <a class="btn btn-primary" href="<?= e(url('create-greeting')) ?>">Create a Holiday Greeting 🎁</a>
+      <?php $notFoundPartner = partner_link('Browse Holiday Deals', 'btn btn-gold'); ?>
+      <?php if ($notFoundPartner !== ''): ?>
+        <span class="nf-sponsored"><?= sponsored_tag('Ad') ?> <?= $notFoundPartner ?></span>
+      <?php endif; ?>
     </div>
     <p class="nf-hint">✨ Good to know: every card link stays live for <?= (int) $expiryDays ?> days. Expired or unknown links land here.</p>
   </div>

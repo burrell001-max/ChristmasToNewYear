@@ -85,6 +85,10 @@ $siteNameEsc = e($siteName);
         <a href="<?= e(url('templates')) ?>"<?= $activeNav === 'templates' ? ' class="is-active" aria-current="page"' : '' ?>>Templates</a>
         <a href="<?= e(url('about')) ?>"<?= $activeNav === 'about' ? ' class="is-active" aria-current="page"' : '' ?>>About</a>
         <a href="<?= e(url('contact')) ?>"<?= $activeNav === 'contact' ? ' class="is-active" aria-current="page"' : '' ?>>Contact</a>
+        <?php $partnerNavLink = partner_link('🎁 Special Offers', 'partner-nav-link'); ?>
+        <?php if ($partnerNavLink !== ''): ?>
+          <span class="nav-sponsored"><?= sponsored_tag('Ad') ?> <?= $partnerNavLink ?></span>
+        <?php endif; ?>
         <a class="btn btn-primary btn-sm<?= $activeNav === 'create' ? ' is-active' : '' ?>" href="<?= e(url('create-greeting')) ?>">Create a Card 🎁</a>
       </nav>
     <?php endif; ?>

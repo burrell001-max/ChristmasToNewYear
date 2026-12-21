@@ -97,6 +97,8 @@ function settings_defaults(): array
         'card_expiry_days' => '45',
         'contact_email'    => '',
         'footer_note'      => 'Made with 🎄 and 🎆 for everyone you love.',
+        'partner_link_url' => 'https://uplcm.com/4/12540977',
+        'partner_link_enabled' => '1',
     ];
 }
 
@@ -390,6 +392,46 @@ function share_buttons_html(string $shareUrl, string $shareText, string $copySel
     $html .= '</div>';
 
     return $html;
+}
+
+/* -------------------------------------------------------------------------
+ * Sponsored / partner link
+ * ---------------------------------------------------------------------- */
+
+/** True when the sponsored partner link is switched on (setting: partner_link_enabled = 1). */
+function partner_link_enabled(): bool
+{
+    return (string) get_setting('partner_link_enabled', '1') === '1';
+}
+
+/**
+ * Sponsored partner link. The URL comes from get_setting('partner_link_url');
+ * never hard-code it in templates. Returns '' when the link is disabled.
+ *
+ * The link is a plain anchor that opens in a new tab on an explicit click.
+ * Label it visibly with "Sponsored" or "Ad" at every placement.
+ */
+function partner_link(string $label, string $class = 'btn btn-gold'): string
+{
+    if (!partner_link_enabled()) {
+        return '';
+    }
+
+    $url = trim((string) get_setting('partner_link_url', ''));
+    if ($url === '' || preg_match('#^https?://#i', $url) !== 1) {
+        return '';
+    }
+
+    $classes = trim($class);
+    $classAttr = $classes === '' ? '' : ' class="' . e($classes) . '"';
+
+    return '<a' . $classAttr . ' href="' . e($url) . '" target="_blank" rel="sponsored noopener noreferrer">' . e($label) . '</a>';
+}
+
+/** Visible "Sponsored" label that sits next to every partner link. */
+function sponsored_tag(string $text = 'Sponsored'): string
+{
+    return '<span class="sponsored-tag">' . e($text) . '</span>';
 }
 
 /* -------------------------------------------------------------------------

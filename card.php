@@ -98,6 +98,11 @@ require INCLUDES_PATH . '/header.php';
     <a class="btn btn-ghost" href="<?= e(url('')) ?>">Back to home 🎄</a>
   </div>
 
+  <?php $cardPartner = partner_link('🎁 Find holiday deals', 'partner-inline-link'); ?>
+  <?php if ($cardPartner !== ''): ?>
+    <p class="card-sponsored"><?= sponsored_tag() ?> <?= $cardPartner ?></p>
+  <?php endif; ?>
+
   <?php if (!$justCreated): ?>
     <section class="share-panel" aria-label="Share this card">
       <p class="share-title">Share this card 💌</p>

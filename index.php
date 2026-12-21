@@ -66,6 +66,19 @@ require INCLUDES_PATH . '/header.php';
   </div>
 </section>
 
+<?php $homePartner = partner_link('Holiday deals', 'btn btn-gold'); ?>
+<?php if ($homePartner !== ''): ?>
+<section class="section-tight" aria-label="Sponsored offer">
+  <div class="container">
+    <div class="sponsored-box sponsored-banner">
+      <?= sponsored_tag() ?>
+      <p>Looking for seasonal bargains? Explore holiday deals from our partner.</p>
+      <?= $homePartner ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
 <section class="section" id="templates">
   <div class="container">
     <div class="section-head center-box">

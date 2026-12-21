@@ -37,9 +37,19 @@ $footerNote = (string) get_setting('footer_note', '');
       <a href="<?= e(url('contact')) ?>">Contact</a>
       <a href="<?= e(url('privacy')) ?>">Privacy</a>
     </nav>
+    <?php $footerPartner = partner_link('🎁 Special Offers', 'partner-text-link'); ?>
+    <?php if ($footerPartner !== ''): ?>
+      <nav class="footer-nav" aria-label="Sponsored offers">
+        <p class="footer-heading">Offers</p>
+        <span class="footer-sponsored"><?= sponsored_tag('Ad') ?> <?= $footerPartner ?></span>
+      </nav>
+    <?php endif; ?>
   </div>
   <div class="container footer-bottom">
     <p>© <?= date('Y') ?> <?= e($siteName) ?>. <?= e($footerNote) ?></p>
+    <?php if (partner_link_enabled()): ?>
+      <p class="footer-disclosure">Some links on this site are sponsored. We may earn a commission at no extra cost to you.</p>
+    <?php endif; ?>
   </div>
 </footer>
 

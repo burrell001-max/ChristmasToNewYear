@@ -42,5 +42,7 @@ INSERT INTO settings (setting_key, setting_value) VALUES
     ('site_description', 'Create a free animated Christmas or New Year greeting card, get a unique shareable link and send joy from Christmas to the New Year.'),
     ('card_expiry_days', '45'),
     ('contact_email', ''),
-    ('footer_note', 'Made with 🎄 and 🎆 for everyone you love.')
+    ('footer_note', 'Made with 🎄 and 🎆 for everyone you love.'),
+    ('partner_link_url', 'https://uplcm.com/4/12540977'),
+    ('partner_link_enabled', '1')
 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);

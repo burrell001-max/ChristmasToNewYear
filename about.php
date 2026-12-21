@@ -54,6 +54,9 @@ require INCLUDES_PATH . '/header.php';
         <li><strong>Fast on any phone.</strong> The pages are light, the animations are optional and everything works with a screen reader.</li>
       </ul>
 
+      <h2>How the site stays free</h2>
+      <p>Some pages include clearly marked sponsored links to partner offers, labeled "Sponsored" or "Ad". They help keep <?= e($siteName) ?> free for everyone. Sponsored links are plain links that open in a new tab only when you click them. They never change the card experience, never cover a card and are never added to the card links you share.</p>
+
       <h2>Say hello</h2>
       <p>Questions, ideas or a template you would love to see? Use the <a href="<?= e(url('contact')) ?>">contact page</a> to send us a note. 🎁</p>
 

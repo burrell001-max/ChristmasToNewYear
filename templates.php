@@ -41,7 +41,8 @@ require INCLUDES_PATH . '/header.php';
     </div>
 
     <div class="template-grid" id="gallery-grid">
-      <?php foreach ($list as $tpl): ?>
+      <?php $templateIndex = 0; ?>
+      <?php foreach ($list as $tpl): $templateIndex++; ?>
         <article class="tpl-item" data-mode="<?= e($tpl['mode']) ?>">
           <?= preview_card_html($tpl) ?>
           <div class="tpl-info">
@@ -53,6 +54,16 @@ require INCLUDES_PATH . '/header.php';
             <a class="btn btn-primary btn-sm" href="<?= e(url('create-greeting', ['template' => $tpl['slug']])) ?>">Use this template 🎁</a>
           </div>
         </article>
+        <?php if ($templateIndex % 6 === 0): ?>
+          <?php $galleryPartner = partner_link('Holiday deals', 'btn btn-gold btn-sm'); ?>
+          <?php if ($galleryPartner !== ''): ?>
+            <aside class="sponsored-box sponsored-grid-row" aria-label="Sponsored offer">
+              <?= sponsored_tag() ?>
+              <p>Browse holiday deals from our partner.</p>
+              <?= $galleryPartner ?>
+            </aside>
+          <?php endif; ?>
+        <?php endif; ?>
       <?php endforeach; ?>
     </div>
 
