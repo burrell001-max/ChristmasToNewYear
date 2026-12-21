@@ -1,94 +1,59 @@
 /* ChristmasToNewYear – front-end behaviour
-   - Live holiday countdowns (rules match countdown_for() in includes/functions.php)
+   - Live holiday countdowns (shared logic in assets/js/data.js)
    - Snowfall and firework animations on canvas (skipped for reduced motion)
-   - Template picker mode tabs, message counter, copy link, native share
+   - Template picker mode tabs and message counter
+   - Card maker: builds the card link (base64url JSON payload, no server)
+   - Card page: reads #d=PAYLOAD, renders the card, share panel and expiry
+   - Contact form: mailto: link or a Formspree endpoint set in data.js
+   - Copy link and native share (event delegation, works for new buttons)
 */
 (function () {
     'use strict';
 
     var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var data = window.CTNY || null;
+    var BASE = data ? data.BASE : '/';
+    var JUST_CREATED_KEY = 'ctny_just_created';
 
     /* ------------------------------------------------------------------ */
-    /* Countdown                                                          */
+    /* Small helpers                                                      */
     /* ------------------------------------------------------------------ */
 
     function pad(n) {
         return n < 10 ? '0' + n : String(n);
     }
 
-    function dayWord(n) {
-        return n === 1 ? '1 day' : n + ' days';
+    function textLen(value) {
+        return Array.from(String(value)).length;
     }
 
-    function mkDate(y, month, day) {
-        return new Date(y, month, day, 0, 0, 0, 0);
-    }
-
-    function computeCountdown(mode, now) {
-        var y = now.getFullYear();
-        var christmas = mkDate(y, 11, 25);
-        var nextNewYear = mkDate(y + 1, 0, 1);
-        var phase = 'christmas';
-        var target = null;
-        var celebrateLabel = null;
-
-        if (mode === 'christmas') {
-            if (now >= christmas && now < mkDate(y, 11, 26)) {
-                phase = 'celebrate';
-                celebrateLabel = '🎄 Merry Christmas! ✨';
-            } else if (now < christmas) {
-                target = christmas;
-            } else {
-                target = mkDate(y + 1, 11, 25);
-            }
-        } else if (mode === 'newyear') {
-            var janFirst = mkDate(y, 0, 1);
-            if (now >= janFirst && now < mkDate(y, 0, 2)) {
-                phase = 'celebrate';
-                celebrateLabel = '🎆 Happy New Year! ✨';
-            } else {
-                phase = 'newyear';
-                target = nextNewYear;
-            }
+    function cleanText(value, multiline) {
+        var v = String(value == null ? '' : value).replace(/\r\n?/g, '\n');
+        if (multiline) {
+            v = v.replace(/[^\P{C}\n\t]/gu, '');
+            v = v.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
         } else {
-            // site or combined
-            if (now.getMonth() === 0 && now < nextNewYear) {
-                phase = 'celebrate';
-                celebrateLabel = '🎆 Happy New Year! ✨';
-            } else if (now < christmas) {
-                phase = 'christmas';
-                target = christmas;
-            } else if (now < nextNewYear) {
-                phase = 'newyear';
-                target = nextNewYear;
-            } else {
-                phase = 'celebrate';
-                celebrateLabel = '🎆 Happy New Year! ✨';
-            }
+            v = v.replace(/[^\P{C}]/gu, '').replace(/\s+/g, ' ');
         }
-
-        if (phase === 'celebrate') {
-            return { celebrate: true, label: celebrateLabel };
-        }
-
-        var utcTarget = Date.UTC(target.getFullYear(), target.getMonth(), target.getDate());
-        var utcNow = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-        var days = Math.round((utcTarget - utcNow) / 86400000);
-        var total = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
-
-        return {
-            celebrate: false,
-            label: (phase === 'christmas' ? '🎄 ' : '🎆 ') + dayWord(days) + (phase === 'christmas' ? ' until Christmas' : ' until the New Year'),
-            parts: {
-                days: Math.floor(total / 86400),
-                hours: Math.floor((total % 86400) / 3600),
-                minutes: Math.floor((total % 3600) / 60),
-                seconds: total % 60
-            }
-        };
+        return v.trim();
     }
+
+    function textLimit(value, max) {
+        var chars = Array.from(value);
+        if (chars.length <= max) {
+            return value;
+        }
+        return chars.slice(0, max).join('').replace(/\s+$/, '');
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Countdown                                                          */
+    /* ------------------------------------------------------------------ */
 
     function initCountdowns() {
+        if (!data) {
+            return;
+        }
         var nodes = document.querySelectorAll('[data-countdown]');
         if (!nodes.length) {
             return;
@@ -97,7 +62,7 @@
         function render() {
             var now = new Date();
             Array.prototype.forEach.call(nodes, function (el) {
-                var result = computeCountdown(el.getAttribute('data-mode') || 'site', now);
+                var result = data.computeCountdown(el.getAttribute('data-mode') || 'site', now);
                 var label = el.querySelector('[data-countdown-label]');
                 var units = el.querySelector('[data-countdown-units]');
                 if (label) {
@@ -386,17 +351,22 @@
                 }
             });
 
-            // Start on the mode of the preselected template, or on the first tab.
-            var initial = buttons[0].getAttribute('data-mode-filter');
-            var preset = scope.querySelector('input[type="radio"]:checked');
-            if (preset) {
-                var presetCard = preset.closest('[data-mode]');
-                var presetMode = presetCard ? presetCard.getAttribute('data-mode') : null;
-                if (presetMode === 'christmas' || presetMode === 'newyear') {
-                    initial = presetMode;
+            // Start on the mode set by ?theme= / ?template=, or on the first tab.
+            var initial = scope.getAttribute('data-initial-mode');
+            if (initial !== 'christmas' && initial !== 'newyear') {
+                initial = null;
+            }
+            if (!initial) {
+                var preset = scope.querySelector('input[type="radio"]:checked');
+                if (preset) {
+                    var presetCard = preset.closest('[data-mode]');
+                    var presetMode = presetCard ? presetCard.getAttribute('data-mode') : null;
+                    if (presetMode === 'christmas' || presetMode === 'newyear') {
+                        initial = presetMode;
+                    }
                 }
             }
-            setMode(initial);
+            setMode(initial || buttons[0].getAttribute('data-mode-filter'));
         });
     }
 
@@ -420,7 +390,7 @@
     }
 
     /* ------------------------------------------------------------------ */
-    /* Copy link                                                          */
+    /* Copy link (delegated, so buttons added later also work)            */
     /* ------------------------------------------------------------------ */
 
     function fallbackCopy(text, done) {
@@ -441,30 +411,31 @@
     }
 
     function initCopy() {
-        var buttons = document.querySelectorAll('[data-copy]');
-        Array.prototype.forEach.call(buttons, function (btn) {
-            btn.addEventListener('click', function () {
-                var target = document.querySelector(btn.getAttribute('data-copy'));
-                var text = target ? (target.value || target.textContent || '') : '';
-                if (!text) {
-                    return;
-                }
-                var original = btn.getAttribute('data-label') || btn.textContent;
-                btn.setAttribute('data-label', original);
-                function done() {
-                    btn.textContent = '✅ Copied!';
-                    window.setTimeout(function () {
-                        btn.textContent = original;
-                    }, 2000);
-                }
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(done, function () {
-                        fallbackCopy(text, done);
-                    });
-                } else {
+        document.addEventListener('click', function (event) {
+            var btn = event.target && event.target.closest ? event.target.closest('[data-copy]') : null;
+            if (!btn) {
+                return;
+            }
+            var target = document.querySelector(btn.getAttribute('data-copy'));
+            var text = target ? (target.value || target.textContent || '') : '';
+            if (!text) {
+                return;
+            }
+            var original = btn.getAttribute('data-label') || btn.textContent;
+            btn.setAttribute('data-label', original);
+            function done() {
+                btn.textContent = '✅ Copied!';
+                window.setTimeout(function () {
+                    btn.textContent = original;
+                }, 2000);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done, function () {
                     fallbackCopy(text, done);
-                }
-            });
+                });
+            } else {
+                fallbackCopy(text, done);
+            }
         });
     }
 
@@ -473,29 +444,749 @@
     /* ------------------------------------------------------------------ */
 
     function initNativeShare() {
-        var buttons = document.querySelectorAll('[data-share-native]');
-        Array.prototype.forEach.call(buttons, function (btn) {
-            if (!navigator.share) {
+        if (!navigator.share) {
+            Array.prototype.forEach.call(document.querySelectorAll('[data-share-native]'), function (btn) {
                 btn.hidden = true;
+            });
+        }
+        document.addEventListener('click', function (event) {
+            var btn = event.target && event.target.closest ? event.target.closest('[data-share-native]') : null;
+            if (!btn || !navigator.share) {
                 return;
             }
-            btn.addEventListener('click', function () {
-                navigator.share({
-                    title: btn.getAttribute('data-title') || document.title,
-                    text: btn.getAttribute('data-text') || '',
-                    url: btn.getAttribute('data-url') || window.location.href
-                }).catch(function () { /* user closed the sheet */ });
-            });
+            navigator.share({
+                title: btn.getAttribute('data-title') || document.title,
+                text: btn.getAttribute('data-text') || '',
+                url: btn.getAttribute('data-url') || window.location.href
+            }).catch(function () { /* user closed the sheet */ });
         });
     }
 
+    /* ------------------------------------------------------------------ */
+    /* Card link payload: UTF-8 safe base64url                            */
+    /* ------------------------------------------------------------------ */
+
+    function b64urlEncode(text) {
+        try {
+            var bytes = new TextEncoder().encode(text);
+            var bin = '';
+            for (var i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (err) {
+            return '';
+        }
+    }
+
+    function b64urlDecode(encoded) {
+        if (!/^[A-Za-z0-9_-]+$/.test(encoded) || encoded.length > 12000) {
+            return null;
+        }
+        try {
+            var b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) {
+                b64 += '=';
+            }
+            var bin = atob(b64);
+            var bytes = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function isPlainObject(value) {
+        return value !== null && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    /** Validate a decoded card payload. Returns {ok, expired, card} or {ok:false}. */
+    function readCardPayload(raw) {
+        if (typeof raw !== 'string' || raw === '') {
+            return { ok: false };
+        }
+        var text = b64urlDecode(raw);
+        if (text === null) {
+            return { ok: false };
+        }
+        var obj;
+        try {
+            obj = JSON.parse(text);
+        } catch (err) {
+            return { ok: false };
+        }
+        if (!isPlainObject(obj)) {
+            return { ok: false };
+        }
+
+        var tpl = typeof obj.template === 'string' ? data.templateBySlug(obj.template) : null;
+        if (!tpl) {
+            return { ok: false };
+        }
+        if (typeof obj.recipient !== 'string' || typeof obj.sender !== 'string' || typeof obj.message !== 'string') {
+            return { ok: false };
+        }
+        var recipient = cleanText(obj.recipient);
+        var sender = cleanText(obj.sender);
+        var message = cleanText(obj.message, true);
+        if (recipient === '' || sender === '' || message === '') {
+            return { ok: false };
+        }
+        if (textLen(recipient) > 40 || textLen(sender) > 40 || textLen(message) > 600) {
+            return { ok: false };
+        }
+
+        // The theme comes from the template; a mismatching theme value is rejected.
+        if (obj.theme !== undefined && obj.theme !== tpl.mode) {
+            return { ok: false };
+        }
+
+        var expiresAt = typeof obj.expiresAt === 'number' ? obj.expiresAt : Date.parse(obj.expiresAt);
+        if (typeof expiresAt !== 'number' || !isFinite(expiresAt)) {
+            return { ok: false };
+        }
+
+        return {
+            ok: true,
+            expired: expiresAt <= Date.now(),
+            card: {
+                template: tpl,
+                theme: tpl.mode,
+                recipient: recipient,
+                sender: sender,
+                message: message,
+                expiresAt: expiresAt
+            }
+        };
+    }
+
+    function formatDate(ms) {
+        var d = new Date(ms);
+        var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+            'August', 'September', 'October', 'November', 'December'];
+        return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Card maker (/create-greeting/)                                     */
+    /* ------------------------------------------------------------------ */
+
+    function setFieldErrors(form, fieldErrors) {
+        Array.prototype.forEach.call(form.querySelectorAll('[data-error]'), function (el) {
+            var key = el.getAttribute('data-error');
+            var msg = fieldErrors[key] || '';
+            el.textContent = msg;
+            el.hidden = msg === '';
+        });
+        Array.prototype.forEach.call(form.querySelectorAll('[name]'), function (el) {
+            var msg = fieldErrors[el.getAttribute('name')] || '';
+            if (msg !== '') {
+                el.setAttribute('aria-invalid', 'true');
+            } else {
+                el.removeAttribute('aria-invalid');
+            }
+        });
+        var alertEl = document.getElementById('form-errors');
+        var listEl = document.getElementById('form-error-list');
+        if (alertEl && listEl) {
+            listEl.textContent = '';
+            Object.keys(fieldErrors).forEach(function (key) {
+                var li = document.createElement('li');
+                li.textContent = fieldErrors[key];
+                listEl.appendChild(li);
+            });
+            alertEl.hidden = Object.keys(fieldErrors).length === 0;
+        }
+    }
+
+    function initCreateForm() {
+        var form = document.getElementById('create-form');
+        if (!form || !data) {
+            return;
+        }
+        var picker = document.getElementById('template-picker');
+        var messageField = form.querySelector('[name="message"]');
+        var params = new URLSearchParams(window.location.search);
+
+        // Prefill from links such as /create-greeting/?theme=newyear&template=midnight-countdown&message=...
+        var qTheme = params.get('theme');
+        var qTemplate = params.get('template');
+        var qMessage = params.get('message');
+        var initialMode = picker ? picker.getAttribute('data-initial-mode') : null;
+
+        if (picker && qTemplate) {
+            var tpl = data.templateBySlug(qTemplate);
+            if (tpl) {
+                Array.prototype.forEach.call(picker.querySelectorAll('input[name="template"]'), function (radio) {
+                    radio.checked = radio.value === tpl.slug;
+                });
+                initialMode = tpl.mode;
+            }
+        }
+        if (qTheme === 'christmas' || qTheme === 'newyear') {
+            initialMode = qTheme;
+        }
+        if (picker && initialMode) {
+            picker.setAttribute('data-initial-mode', initialMode);
+        }
+        if (messageField && qMessage) {
+            messageField.value = textLimit(cleanText(qMessage, true), 600);
+            messageField.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var fieldErrors = {};
+
+            var honeypot = form.querySelector('[name="website"]');
+            if (honeypot && honeypot.value !== '') {
+                fieldErrors.form = 'Something went wrong. Please try again.';
+                setFieldErrors(form, fieldErrors);
+                return;
+            }
+
+            var checked = form.querySelector('input[name="template"]:checked');
+            var tpl = checked ? data.templateBySlug(checked.value) : null;
+            var recipient = cleanText(form.querySelector('[name="recipient_name"]').value);
+            var sender = cleanText(form.querySelector('[name="sender_name"]').value);
+            var message = cleanText(messageField.value, true);
+
+            if (!tpl) {
+                fieldErrors.template = 'Please pick a template.';
+            }
+            if (recipient === '') {
+                fieldErrors.recipient_name = 'Please add the name of the person you are sending the card to.';
+            } else if (textLen(recipient) > 40) {
+                fieldErrors.recipient_name = 'Please keep the name to 40 characters or fewer.';
+            }
+            if (sender === '') {
+                fieldErrors.sender_name = 'Please add your name.';
+            } else if (textLen(sender) > 40) {
+                fieldErrors.sender_name = 'Please keep your name to 40 characters or fewer.';
+            }
+            if (message === '') {
+                fieldErrors.message = 'Please write a short holiday message.';
+            } else if (textLen(message) < 5) {
+                fieldErrors.message = 'Please write at least 5 characters.';
+            } else if (textLen(message) > 600) {
+                fieldErrors.message = 'Please keep your message to 600 characters or fewer.';
+            }
+
+            var payload = null;
+            if (Object.keys(fieldErrors).length === 0 && tpl) {
+                payload = {
+                    template: tpl.slug,
+                    theme: tpl.mode,
+                    recipient: recipient,
+                    sender: sender,
+                    message: message,
+                    expiresAt: Date.now() + data.EXPIRY_DAYS * 86400000
+                };
+                var encoded = b64urlEncode(JSON.stringify(payload));
+                if (!encoded) {
+                    fieldErrors.form = 'We could not create your card link. Please try again.';
+                } else {
+                    try {
+                        sessionStorage.setItem(JUST_CREATED_KEY, '1');
+                    } catch (err) { /* private mode */ }
+                    window.location.href = BASE + 'card/#d=' + encoded;
+                    return;
+                }
+            }
+
+            setFieldErrors(form, fieldErrors);
+            var firstKey = Object.keys(fieldErrors)[0];
+            if (firstKey && firstKey !== 'form') {
+                var firstField = form.querySelector('[name="' + firstKey + '"]');
+                if (firstField && firstField.focus) {
+                    firstField.focus();
+                }
+            }
+            var alertEl = document.getElementById('form-errors');
+            if (alertEl && alertEl.scrollIntoView) {
+                alertEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Card page (/card/#d=PAYLOAD)                                       */
+    /* ------------------------------------------------------------------ */
+
+    function setMeta(selector, value) {
+        var el = document.querySelector(selector);
+        if (el) {
+            el.setAttribute('content', value);
+        }
+    }
+
+    function buildSharePanel(options) {
+        var section = document.createElement('section');
+        section.className = 'share-panel';
+        section.setAttribute('aria-label', options.justCreated ? 'Share your card' : 'Share this card');
+
+        var title = document.createElement('p');
+        title.className = 'share-title';
+        title.textContent = options.justCreated ? '🎉 Your card is ready! Share this link:' : 'Share this card 💌';
+        section.appendChild(title);
+
+        var row = document.createElement('div');
+        row.className = 'share-link-row';
+        var label = document.createElement('label');
+        label.className = 'sr-only';
+        label.setAttribute('for', 'card-url');
+        label.textContent = 'Your card link';
+        row.appendChild(label);
+
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'card-url';
+        input.className = 'share-url';
+        input.readOnly = true;
+        input.value = options.url;
+        row.appendChild(input);
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-gold btn-sm';
+        copyBtn.setAttribute('data-copy', '#card-url');
+        copyBtn.textContent = 'Copy link';
+        row.appendChild(copyBtn);
+        section.appendChild(row);
+
+        var shareLabel = document.createElement('p');
+        shareLabel.className = 'share-label';
+        shareLabel.textContent = 'Or send it with one tap:';
+        section.appendChild(shareLabel);
+
+        var buttons = document.createElement('div');
+        buttons.className = 'share-buttons';
+
+        var encodedUrl = encodeURIComponent(options.url);
+        var encodedText = encodeURIComponent(options.text);
+        var encodedSubject = encodeURIComponent(options.title);
+        var encodedBody = encodeURIComponent(options.text + '\n\n' + options.url);
+
+        if (navigator.share) {
+            var nativeBtn = document.createElement('button');
+            nativeBtn.type = 'button';
+            nativeBtn.className = 'share-btn';
+            nativeBtn.setAttribute('data-share-native', '');
+            nativeBtn.setAttribute('data-title', options.title);
+            nativeBtn.setAttribute('data-text', options.text);
+            nativeBtn.setAttribute('data-url', options.url);
+            nativeBtn.textContent = '📲 Share';
+            buttons.appendChild(nativeBtn);
+        }
+
+        function addLink(href, text, newTab) {
+            var a = document.createElement('a');
+            a.className = 'share-btn';
+            a.href = href;
+            a.textContent = text;
+            if (newTab) {
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+            }
+            buttons.appendChild(a);
+        }
+
+        addLink('https://wa.me/?text=' + encodedText + '%20' + encodedUrl, '💬 WhatsApp', true);
+        addLink('https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl, '👍 Facebook', true);
+        addLink('https://twitter.com/intent/tweet?text=' + encodedText + '&url=' + encodedUrl, '𝕏 Post', true);
+        addLink('mailto:?subject=' + encodedSubject + '&body=' + encodedBody, '✉️ Email', false);
+
+        section.appendChild(buttons);
+
+        var hint = document.createElement('p');
+        hint.className = 'share-hint';
+        hint.textContent = options.hint;
+        section.appendChild(hint);
+
+        var note = document.createElement('p');
+        note.className = 'share-note';
+        note.textContent = 'The whole card is inside this link, so the link stays long. Share this exact link so the card opens the same way for everyone.';
+        section.appendChild(note);
+
+        return section;
+    }
+
+    function showCardNotFound() {
+        var stage = document.getElementById('card-stage');
+        if (!stage) {
+            return;
+        }
+        Array.prototype.forEach.call(stage.querySelectorAll('.card-part'), function (el) {
+            el.hidden = true;
+        });
+        Array.prototype.forEach.call(stage.querySelectorAll('canvas[data-fx]'), function (el) {
+            el.parentNode.removeChild(el);
+        });
+        var notFound = document.getElementById('card-not-found');
+        if (notFound) {
+            notFound.hidden = false;
+        }
+    }
+
+    function renderCard(card, justCreated) {
+        var stage = document.getElementById('card-stage');
+        var tpl = card.template;
+        var theme = card.theme;
+        var greeting = data.cardGreeting(theme);
+
+        document.body.className = 'page-card tpl-' + tpl.slug;
+        document.body.setAttribute('data-theme', theme);
+        setMeta('meta[name="theme-color"]', theme === 'christmas' ? '#0d2818' : '#070b1f');
+
+        var pageTitle = 'A holiday card for ' + card.recipient + ' from ' + card.sender + ' 🎄 | ' + data.SITE.name;
+        var pageDescription = 'Open your personalized ' +
+            (theme === 'newyear' ? 'New Year' : (theme === 'combined' ? 'Christmas and New Year' : 'Christmas')) +
+            ' card from ' + card.sender + '. Create and send your own free animated card in under a minute.';
+        document.title = pageTitle;
+        setMeta('meta[name="description"]', pageDescription);
+        setMeta('meta[property="og:title"]', pageTitle);
+        setMeta('meta[property="og:description"]', pageDescription);
+        setMeta('meta[name="twitter:title"]', pageTitle);
+        setMeta('meta[name="twitter:description"]', pageDescription);
+
+        // Canvas layers sit behind the card (snow for Christmas, fireworks for New Year).
+        var hasSnow = theme === 'christmas' || theme === 'combined';
+        var hasFireworks = theme === 'newyear' || theme === 'combined';
+        var anchor = stage.firstChild;
+        if (hasSnow) {
+            var snow = document.createElement('canvas');
+            snow.className = 'fx-canvas';
+            snow.setAttribute('data-fx', 'snow');
+            snow.setAttribute('aria-hidden', 'true');
+            stage.insertBefore(snow, anchor);
+        }
+        if (hasFireworks) {
+            var fireworks = document.createElement('canvas');
+            fireworks.className = 'fx-canvas';
+            fireworks.setAttribute('data-fx', 'fireworks');
+            fireworks.setAttribute('data-colors', data.themeFireworkColors(theme));
+            fireworks.setAttribute('aria-hidden', 'true');
+            stage.insertBefore(fireworks, anchor);
+        }
+
+        // Card text: always textContent, never innerHTML.
+        document.getElementById('card-decor').textContent = tpl.decor.join(' ');
+        document.getElementById('card-eyebrow').textContent = tpl.name + ' ' + tpl.emoji;
+        document.getElementById('card-greeting').textContent = greeting;
+        document.getElementById('card-recipient').textContent = card.recipient;
+        document.getElementById('card-message').textContent = card.message;
+        document.getElementById('card-signoff').textContent = '— ' + card.sender;
+
+        var countdown = stage.querySelector('.countdown');
+        if (countdown) {
+            countdown.setAttribute('data-mode', theme);
+        }
+
+        // Reveal the card parts but keep the gift gate hidden; startGiftGame()
+        // decides whether the recipient sees the gift.
+        Array.prototype.forEach.call(stage.querySelectorAll('.card-part:not(.gift-gate)'), function (el) {
+            el.hidden = false;
+        });
+        var notFound = document.getElementById('card-not-found');
+        if (notFound) {
+            notFound.hidden = true;
+        }
+
+        var shareUrl = window.location.href;
+        var shareTitle = greeting + ', ' + card.recipient + '!';
+        var shareText = justCreated
+            ? 'I made you a holiday card! 🎄🎆'
+            : 'A holiday card from ' + card.sender + ' for you 💌';
+        var panel = buildSharePanel({
+            url: shareUrl,
+            title: shareTitle,
+            text: shareText,
+            justCreated: justCreated,
+            hint: 'This card stays live until ' + formatDate(card.expiresAt) + '. 🔗'
+        });
+
+        if (justCreated) {
+            stage.insertBefore(panel, stage.querySelector('.greeting-card'));
+        } else {
+            stage.appendChild(panel);
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Gift gate: 3 taps to open the gift, then the card is revealed      */
+    /* ------------------------------------------------------------------ */
+
+    function prefersReducedMotion() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    /**
+     * Covers the card with a wrapped gift for recipients. The sender's own
+     * visit right after creating the card skips this and keeps the share panel.
+     */
+    function startGiftGame(stage) {
+        var gate = document.getElementById('gift-gate');
+        var box = document.getElementById('gift-box');
+        var skip = document.getElementById('gift-skip');
+        var status = document.getElementById('gift-status');
+        if (!gate || !box) {
+            return;
+        }
+        var dots = gate.querySelectorAll('.gift-dot');
+        var taps = 0;
+        var opened = false;
+        var timer = 0;
+        var TAPS_NEEDED = 3;
+
+        function announce(text) {
+            if (status) {
+                status.textContent = text;
+            }
+        }
+
+        function paintDots() {
+            Array.prototype.forEach.call(dots, function (dot, i) {
+                dot.classList.toggle('is-on', opened || i < taps);
+            });
+        }
+
+        function finishReveal() {
+            gate.hidden = true;
+            gate.classList.remove('is-open');
+            stage.classList.remove('gift-locked');
+            var title = document.getElementById('card-title');
+            if (title) {
+                if (!title.hasAttribute('tabindex')) {
+                    title.setAttribute('tabindex', '-1');
+                }
+                title.focus();
+            }
+        }
+
+        function openGift(instant) {
+            if (opened) {
+                return;
+            }
+            opened = true;
+            var noMotion = instant || prefersReducedMotion();
+            box.classList.remove('shake-1', 'shake-2', 'shake-3');
+            paintDots();
+            gate.classList.add('is-open');
+            box.classList.add('gift-open');
+            box.setAttribute('aria-disabled', 'true');
+            announce('Gift opened! Your card is ready.');
+            timer = window.setTimeout(finishReveal, noMotion ? 0 : 620);
+        }
+
+        box.addEventListener('click', function () {
+            if (opened) {
+                return;
+            }
+            // Reduced motion: one tap opens the gift, with no shaking.
+            if (prefersReducedMotion()) {
+                taps = TAPS_NEEDED;
+                openGift(true);
+                return;
+            }
+            taps++;
+            if (taps >= TAPS_NEEDED) {
+                openGift();
+                return;
+            }
+            box.classList.remove('shake-1', 'shake-2', 'shake-3');
+            void box.offsetWidth; // restart the CSS animation
+            box.classList.add('shake-' + taps);
+            paintDots();
+            var left = TAPS_NEEDED - taps;
+            announce('Tap ' + taps + ' of ' + TAPS_NEEDED + '. ' + left + (left === 1 ? ' more tap' : ' more taps') + ' to open your gift.');
+        });
+
+        if (skip) {
+            skip.addEventListener('click', function (event) {
+                event.preventDefault();
+                if (opened) {
+                    window.clearTimeout(timer);
+                    finishReveal();
+                } else {
+                    openGift(true);
+                }
+            });
+        }
+
+        // Hide the card only now that the script is running; the gift covers it.
+        stage.classList.add('gift-locked');
+        gate.hidden = false;
+        announce('A gift is waiting. Tap the gift box to open your card.');
+    }
+
+    function initCardPage() {
+        var stage = document.getElementById('card-stage');
+        var notFound = document.getElementById('card-not-found');
+        if (!stage || !notFound || !data) {
+            return;
+        }
+
+        var justCreated = false;
+        try {
+            justCreated = sessionStorage.getItem(JUST_CREATED_KEY) === '1';
+            sessionStorage.removeItem(JUST_CREATED_KEY);
+        } catch (err) { /* private mode */ }
+
+        var match = /^#d=(.+)$/.exec(window.location.hash || '');
+        var result = match ? readCardPayload(match[1]) : { ok: false };
+
+        if (!result.ok || result.expired) {
+            showCardNotFound();
+            return;
+        }
+        renderCard(result.card, justCreated);
+        if (!justCreated) {
+            startGiftGame(stage);
+        }
+    }
+
+    /** A pasted card link that only changes the #hash needs a fresh render. */
+    function initCardHashChange() {
+        if (!document.getElementById('card-stage')) {
+            return;
+        }
+        window.addEventListener('hashchange', function () {
+            /* Changing the hash on the card page (for example clicking an in-page
+             * link like #site-footer) must not reload the page. */
+            if (/^#d=/.test(window.location.hash || '')) {
+                window.location.reload();
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Contact form: mailto: link or Formspree endpoint (set in data.js)  */
+    /* ------------------------------------------------------------------ */
+
+    function setContactStatus(kind, text) {
+        var status = document.getElementById('contact-status');
+        if (!status) {
+            return;
+        }
+        status.className = 'alert ' + (kind === 'success' ? 'alert-success' : (kind === 'error' ? 'alert-error' : 'alert-info'));
+        status.textContent = '';
+        var p = document.createElement('p');
+        p.textContent = text;
+        status.appendChild(p);
+        status.hidden = false;
+    }
+
+    function initContactForm() {
+        var form = document.getElementById('contact-form');
+        if (!form || !data) {
+            return;
+        }
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var fieldErrors = {};
+            var name = cleanText(form.querySelector('[name="name"]').value);
+            var email = cleanText(form.querySelector('[name="email"]').value);
+            var subject = cleanText(form.querySelector('[name="subject"]').value);
+            var message = cleanText(form.querySelector('[name="message"]').value, true);
+
+            if (name === '') {
+                fieldErrors.name = 'Please add your name.';
+            } else if (textLen(name) > 80) {
+                fieldErrors.name = 'Please keep your name to 80 characters or fewer.';
+            }
+            if (email === '') {
+                fieldErrors.email = 'Please add your email address.';
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190) {
+                fieldErrors.email = 'Please enter a valid email address.';
+            }
+            if (subject === '') {
+                fieldErrors.subject = 'Please add a subject.';
+            } else if (textLen(subject) > 120) {
+                fieldErrors.subject = 'Please keep the subject to 120 characters or fewer.';
+            }
+            if (message === '') {
+                fieldErrors.message = 'Please write a message.';
+            } else if (textLen(message) < 5) {
+                fieldErrors.message = 'Please write at least 5 characters.';
+            } else if (textLen(message) > 3000) {
+                fieldErrors.message = 'Please keep your message to 3000 characters or fewer.';
+            }
+
+            Array.prototype.forEach.call(form.querySelectorAll('[data-error]'), function (el) {
+                var msg = fieldErrors[el.getAttribute('data-error')] || '';
+                el.textContent = msg;
+                el.hidden = msg === '';
+            });
+            Array.prototype.forEach.call(form.querySelectorAll('[name]'), function (el) {
+                if (fieldErrors[el.getAttribute('name')]) {
+                    el.setAttribute('aria-invalid', 'true');
+                } else {
+                    el.removeAttribute('aria-invalid');
+                }
+            });
+
+            var errorKeys = Object.keys(fieldErrors);
+            if (errorKeys.length) {
+                setContactStatus('error', 'Please check the form: ' + errorKeys.map(function (k) { return fieldErrors[k]; }).join(' '));
+                var firstField = form.querySelector('[name="' + errorKeys[0] + '"]');
+                if (firstField && firstField.focus) {
+                    firstField.focus();
+                }
+                return;
+            }
+
+            var endpoint = (data.SITE.formspreeEndpoint || '').trim();
+            if (endpoint !== '') {
+                var submitBtn = form.querySelector('[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                }
+                window.fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name, email: email, subject: subject, message: message })
+                }).then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('Form endpoint error');
+                    }
+                    form.reset();
+                    setContactStatus('success', '✅ Thank you! Your message is on its way. We will get back to you at the email address you gave us.');
+                }).catch(function () {
+                    setContactStatus('error', 'We could not send your message right now. Please try again in a moment, or write to ' + data.SITE.contactEmail + ' directly.');
+                }).then(function () {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                    }
+                });
+                return;
+            }
+
+            var mailto = 'mailto:' + data.SITE.contactEmail +
+                '?subject=' + encodeURIComponent(subject) +
+                '&body=' + encodeURIComponent(message + '\n\nFrom: ' + name + ' <' + email + '>');
+            window.location.href = mailto;
+            setContactStatus('info', 'Your email app should open now with your message ready to send to ' + data.SITE.contactEmail + '. If nothing opens, write to ' + data.SITE.contactEmail + ' directly.');
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Boot                                                               */
+    /* ------------------------------------------------------------------ */
+
     function init() {
+        initCreateForm();   // prefill and form handler (also sets data-initial-mode)
+        initCardPage();     // render card + canvases before initFx()
+        initCardHashChange();
         initCountdowns();
         initFx();
         initModeTabs();
         initCounters();
         initCopy();
         initNativeShare();
+        initContactForm();
     }
 
     if (document.readyState === 'loading') {

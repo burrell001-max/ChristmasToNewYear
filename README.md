@@ -1,214 +1,128 @@
 # ChristmasToNewYear 🎄🎆
 
-**Send joy from Christmas to the New Year 🎄🎆**
+Free animated Christmas and New Year greeting cards. Write a message, pick a template and share one link.
 
-ChristmasToNewYear is a small holiday greeting card website written in plain PHP 8.1+ with MySQL (PDO). No framework. Visitors pick a Christmas or New Year template, write a short message, and get a unique shareable link. Recipients open an animated card with snowfall or fireworks, and links stay live for a configurable number of days (default 45).
+This is a **static site**: plain HTML, CSS and JavaScript. There is no server code, no database and no framework. It runs on GitHub Pages as a project site under `/ChristmasToNewYear/`.
 
-## What the site does
+- Live site: https://burrell001-max.github.io/ChristmasToNewYear/
+- Repository: https://github.com/burrell001-max/christmastonewyear
 
-- **Create a card** at `/create-greeting/` — pick one of 9 templates (4 Christmas, 4 New Year, 1 combined "Christmas to New Year"), add the recipient's name, your name and a message (max 600 characters).
-- **Share one link** — `/card/{token}` shows the animated card: themed colours, snow or fireworks, the message and a live countdown to the holiday.
-- **Home page** at `/` — hero with a live countdown ("X days until Christmas", then "X days until the New Year", then "Happy New Year!" in January), how-it-works steps and template previews.
-- **Template gallery** at `/templates/` — all templates with mode tabs and "Use this template" links.
-- **Seasonal landing pages** — `/christmas-greeting-cards/` and `/new-year-greeting-cards/` with unique copy and FAQ.
-- **Message libraries** — `/christmas-messages/` (40+ messages) and `/new-year-wishes/` (40+ wishes 2027), grouped by recipient, each with a "Use this message" button that prefills the create form.
-- **About, Privacy and Contact** pages. The contact form stores messages in the `contact_messages` table.
-- **404 page** — fits both holidays; expired or unknown card links show the same page.
-- **Cron purge** — `cron/purge.php` deletes expired cards.
-- **SEO** — per-page titles, descriptions, canonical URLs, Open Graph and Twitter Card tags, JSON-LD (Organization, WebSite, WebApplication, BreadcrumbList, FAQPage), `robots.txt` and a dynamic `sitemap.xml`.
+## How it works
 
-## Seasonal modes and templates
-
-| Mode | Templates |
+| Part | What it does |
 | --- | --- |
-| 🎄 Christmas (deep red, pine green, gold, snow white, snowfall) | Santa's Letter, Winter Wonderland, Cozy Fireplace, Golden Bells |
-| 🎆 New Year (midnight navy, champagne gold, silver, hot pink, fireworks) | Midnight Countdown, Champagne Toast, Firework Finale, Neon Midnight |
-| 🎄🎆 Combined (blends both, snow + fireworks) | Christmas to New Year |
+| `index.html`, `<page>/index.html` | One static HTML page per route. Each page has its own title, description, canonical URL, Open Graph and Twitter tags, and JSON-LD. |
+| `assets/css/style.css` | The whole design: theme tokens (`[data-theme]`), template tokens (`.tpl-{slug}`), layouts and animations. |
+| `assets/js/data.js` | Single source of truth: `BASE`, `SITE_URL`, `EXPIRY_DAYS`, `SITE` settings, the 9 templates, the 42 Christmas messages, the 42 New Year wishes and the countdown logic. Works in the browser (`window.CTNY`) and in Node. |
+| `assets/js/main.js` | Countdown, snow and firework canvas effects, template picker tabs, card maker, card page, contact form, copy link and native share. |
+| `tools/build.js` | Small Node script (no dependencies) that writes the HTML pages, `sitemap.xml`, `robots.txt` and `.nojekyll` from the data in `data.js`. Not needed to host the site. |
+| `404.html` | Not-found page. GitHub Pages serves it for unknown paths. |
+| `.nojekyll` | Tells GitHub Pages to publish the files as they are, without Jekyll. |
 
-## Requirements
+### Links and paths
 
-- PHP **8.1 or newer** with `pdo_mysql`, `mbstring` and `session`
-- MySQL 5.7+ / 8.x or MariaDB 10.4+ (InnoDB, `utf8mb4`)
-- Apache with `mod_rewrite` (the included `.htaccess`), or Nginx with the equivalent rules, or the PHP built-in server for local development
+- The site is a **project site**, so every link and asset URL starts with `/ChristmasToNewYear/`. The single source for that path is `BASE` in `assets/js/data.js`; HTML links are generated with it by `tools/build.js`. Nothing points to the domain root.
+- The public host name and repository path are in `SITE_URL` (used for canonical links, Open Graph URLs, `sitemap.xml` and `robots.txt`).
+- Asset URLs get a short content hash (`?v=…`) so browsers pick up changes after a deploy.
 
-## Folder structure
+### Cards without a database
 
-```
-.htaccess                 Apache rewrites (pretty URLs, 404, security headers)
-router.php                Router for the PHP built-in dev server
-index.php                 Home page
-create.php                Create-greeting form (route: /create-greeting/)
-card.php                  Public card view (route: /card/{token})
-templates.php             Template gallery (route: /templates/)
-about.php privacy.php contact.php
-christmas-greeting-cards.php  new-year-greeting-cards.php   SEO landing pages
-christmas-messages.php        new-year-wishes.php           Message libraries
-404.php                   Holiday 404 page
-sitemap.php robots.php    SEO endpoints (routes: /sitemap.xml, /robots.txt)
-cron/purge.php            Deletes expired cards (run daily)
-config.sample.php         Configuration template → copy to config.php
-includes/
-  bootstrap.php           Defines INCLUDES_PATH / ROOT_PATH, loads config, session, helpers
-  db.php                  PDO connection (db())
-  functions.php           e(), url(), get_setting(), csrf_*(), countdown_for(), schema_*(), …
-  templates.php           Template catalogue (9 templates)
-  cards.php               create_card(), find_card(), increment_card_views(), purge_expired_cards()
-  seo_keywords.php        Keyword hints per page (edit here, not in templates)
-  messages.php            Christmas and New Year message library
-  header.php footer.php   Shared layout (reads $seoMeta)
-  partials/not-found.php  404 content shared by 404.php and card.php
-assets/css/style.css      Stylesheet (themes, components, animations)
-assets/js/main.js         Countdowns, snow, fireworks, picker tabs, copy link, share
-assets/img/og-*.png       1200×630 share images
-database/schema.sql       Tables + default settings
-```
+The card maker builds the card in the browser and puts the whole card into the link:
 
-## Setup
+1. On `create-greeting/`, the form validates the fields and builds a JSON payload:
+   `{ "template": "santa-letter", "theme": "christmas", "recipient": "Mia", "sender": "Alex", "message": "…", "expiresAt": 1790000000000 }`
+   (`message` is at most 600 characters, `expiresAt` is a Unix time in milliseconds.)
+2. The payload is encoded as UTF-8-safe base64url and the browser opens `/ChristmasToNewYear/card/#d=PAYLOAD`.
+3. `card/index.html` reads the `#d=` part, decodes it, checks the fields and the expiry date, and draws the animated card (template colours, snow or fireworks, message, countdown) with the existing CSS and JS.
 
-1. **Upload or clone** the project into your web root (for example `public_html/`).
+Notes:
 
-2. **Create the database and tables:**
+- The part after `#` never leaves the browser, so there is no server, no database and no view counter. That is why the share link is long; the share panel says so.
+- All user text is written with `textContent`, never `innerHTML`.
+- `EXPIRY_DAYS` (45) lives in `data.js`. Old links are checked against `expiresAt` in the browser and show the friendly "This card has expired or never existed" page. Malformed or unknown payloads show the same page.
+- After creating a card, a share panel at the top of the card page shows the link, **Copy link** (Clipboard API with a fallback), the native share button and WhatsApp, Facebook, X and email buttons. Visitors who open a card in a new tab see the same share buttons below the card.
+- The card page and `404.html` are marked `noindex, follow`. `robots.txt` also keeps crawlers out of `/ChristmasToNewYear/card/`.
 
-   ```bash
-   mysql -u YOUR_USER -p -e "CREATE DATABASE christmastonewyear CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-   mysql -u YOUR_USER -p --default-character-set=utf8mb4 christmastonewyear < database/schema.sql
-   ```
+### Countdown
 
-   The schema creates `settings`, `cards` and `contact_messages` and inserts the default settings, including `site_name = ChristmasToNewYear` and `card_expiry_days = 45`.
+The countdown on the home page and the card page uses the visitor's local time zone. December 25: "Merry Christmas!", then counts to January 1; January: "Happy New Year!"; otherwise it counts down to Christmas. The heading and the days box always use the same remaining time. The logic lives in `computeCountdown()` in `assets/js/data.js` and is shared by the browser and the build script.
 
-3. **Create `config.php`** from the sample and fill in real values:
+### Contact form
 
-   ```bash
-   cp config.sample.php config.php
-   ```
+The contact page does not store anything. Set one value in `assets/js/data.js`:
 
-   Set `db_host`, `db_name`, `db_user`, `db_pass` and `site_url` (no trailing slash). Set `timezone` to your audience's timezone (countdowns and expiry use it). Keep `debug` false in production. `config.php` is ignored by git.
+- `SITE.contactEmail` — the mailbox shown on the contact page. Leave `SITE.formspreeEndpoint` empty to open the visitor's email app with the message ready to send (`mailto:`), or paste a Formspree endpoint (for example `https://formspree.io/f/xxxxxxxx`) to post the form with `fetch()` instead.
 
-4. **Check permissions** — the web server only needs read access to the code. No folder needs to be writable.
+### Sponsored link
 
-5. **Enable pretty URLs** — Apache: make sure `mod_rewrite` is on and `AllowOverride All` is set for the folder. If you cannot rewrite URLs, set `'clean_urls' => false` in `config.php`; links then use `.php` paths.
+The partner link is switched on with `SITE.partnerEnabled` and its URL is `SITE.partnerUrl` in `assets/js/data.js`. Placements: header nav, home banner, create page box, card page line, gallery after every 6 templates, 404 page third button, footer. Every placement shows a visible "Sponsored" or "Ad" label. They are plain links (`target="_blank" rel="sponsored noopener noreferrer"`), never inside card, share or copy-link buttons. `/privacy/` and `/about/` explain them, and the footer shows a disclosure.
 
-6. **Open the site** and create a test card. It should redirect to `/card/{token}?created=1` with a share panel.
+## Build
 
-### Local development
+The generated HTML is committed, so you can edit it directly or change the data and rebuild:
 
 ```bash
-cp config.sample.php config.php    # fill in your local DB details
-php -S 127.0.0.1:8000 router.php
+node tools/build.js
 ```
 
-Then open `http://127.0.0.1:8000/`. `router.php` blocks `config.php`, serves static files and maps the pretty routes.
+The build script needs Node 18 or newer and no packages. Run it after editing `assets/js/data.js` or `tools/build.js`. After editing CSS or JS, rebuild so the `?v=` cache-busting hash is refreshed.
 
-### Nginx (equivalent to .htaccess)
+To preview locally, serve the folder one level above the repository under the name `ChristmasToNewYear`, for example:
 
-```nginx
-location / {
-    try_files $uri $uri/ @rewrite;
-}
-location @rewrite {
-    rewrite ^/card/([A-Za-z0-9]+)/?$ /card.php?token=$1 last;
-    rewrite ^/create-greeting/?$ /create.php last;
-    rewrite ^/templates/?$ /templates.php last;
-    rewrite ^/about/?$ /about.php last;
-    rewrite ^/privacy/?$ /privacy.php last;
-    rewrite ^/contact/?$ /contact.php last;
-    rewrite ^/christmas-greeting-cards/?$ /christmas-greeting-cards.php last;
-    rewrite ^/new-year-greeting-cards/?$ /new-year-greeting-cards.php last;
-    rewrite ^/christmas-messages/?$ /christmas-messages.php last;
-    rewrite ^/new-year-wishes/?$ /new-year-wishes.php last;
-    rewrite ^/sitemap\.xml$ /sitemap.php last;
-    rewrite ^/robots\.txt$ /robots.php last;
-    rewrite ^ /404.php last;
-}
-location = /config.php { deny all; }
-location = /config.sample.php { deny all; }
-error_page 404 /404.php;
+```bash
+# from the parent folder, if the repo folder is called ChristmasToNewYear
+python -m http.server 8000
+# open http://127.0.0.1:8000/ChristmasToNewYear/
 ```
 
-## Settings
+Any static server works as long as the site is reachable under `/ChristmasToNewYear/`.
 
-All settings live in the `settings` table (`setting_key` → `setting_value`) and are read with `get_setting('key')`:
+## Deploy to GitHub Pages
 
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `site_name` | `ChristmasToNewYear` | Site name shown in the header, footer and titles |
-| `site_tagline` | `Send joy from Christmas to the New Year 🎄🎆` | Hero headline and footer tagline |
-| `site_description` | (long text) | Fallback meta description |
-| `card_expiry_days` | `45` | Days a card stays live before the 404 page is shown |
-| `contact_email` | (empty) | Optional contact address shown on the Contact page |
-| `footer_note` | `Made with 🎄 and 🎆 for everyone you love.` | Small line in the footer |
-| `partner_link_url` | `https://uplcm.com/4/12540977` | Sponsored partner link. Read only through `partner_link()`; never hard-code it in templates |
-| `partner_link_enabled` | `1` | `1` shows every sponsored placement, `0` hides all of them |
+1. Commit the static files (see below) and push to `main`.
+2. In the repository, open **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then save.
+4. Wait a minute for the deploy. The site appears at https://burrell001-max.github.io/ChristmasToNewYear/.
 
-Example change (cards live for 60 days):
+The `.nojekyll` file must stay in the repository so GitHub Pages serves the files unchanged.
 
-```sql
-UPDATE settings SET setting_value = '60' WHERE setting_key = 'card_expiry_days';
+If you rename the repository or add a custom domain, update `BASE` and `SITE_URL` in `assets/js/data.js`, then run `node tools/build.js`.
+
+## Project files
+
+```text
+index.html                     home page
+create-greeting/index.html     card maker
+templates/index.html           template gallery
+about/index.html               about page
+privacy/index.html             privacy policy
+contact/index.html             contact page (mailto / Formspree)
+christmas-greeting-cards/index.html
+new-year-greeting-cards/index.html
+christmas-messages/index.html  42 Christmas messages
+new-year-wishes/index.html     42 New Year wishes for 2027
+card/index.html                animated card page (reads #d=PAYLOAD)
+404.html                       not-found page
+sitemap.xml, robots.txt        static SEO files
+.nojekyll                     GitHub Pages marker
+assets/css/style.css           stylesheet
+assets/js/data.js              data, settings and countdown logic
+assets/js/main.js              page behaviour
+assets/favicon.svg             favicon
+assets/img/og-*.png            share images (1200×630)
+tools/build.js                 static site generator (Node, no packages)
 ```
-
-## Cron: purge expired cards
-
-Expired cards already return the 404 page (checked on every request). This job deletes them from the database. Run it once a day:
-
-```cron
-0 3 * * * /usr/bin/php /path/to/christmastonewyear/cron/purge.php >> /path/to/christmastonewyear/logs/purge.log 2>&1
-```
-
-Create the `logs/` folder first (`mkdir logs`). It is ignored by git, as is `*.log`. The script prints one line with the number of deleted cards, for example `2026-12-22 03:00:01 Purged 3 expired card(s).`
-
-## SEO
-
-- Every page sets `$seoMeta` (`title`, `description`, `robots`, `canonical`, `og_image`, `keywords_hint`, `schema`) before `require INCLUDES_PATH . '/header.php';`.
-- Keyword hints for each page live in `includes/seo_keywords.php` (`seo_keywords('home')`, …). They are internal notes only; no meta keywords tag is printed.
-- Share images: `assets/img/og-default.png`, `og-christmas.png`, `og-new-year.png` (1200×630).
-- `robots.txt` and `sitemap.xml` are generated by `robots.php` and `sitemap.php` from the configured `site_url`.
-- Card pages (`/card/{token}`), the create form and 404 show `noindex` so private greetings stay out of search results.
-
-## Sponsored link (monetization)
-
-The site shows one sponsored partner link. It is stored in the `settings` table, not in templates:
-
-- `partner_link_url` = `https://uplcm.com/4/12540977` (seeded by `database/schema.sql`)
-- `partner_link_enabled` = `1` (set to `0` to switch every placement off without editing code)
-
-Turn it off or on:
-
-```sql
-UPDATE settings SET setting_value = '0' WHERE setting_key = 'partner_link_enabled';
-UPDATE settings SET setting_value = '1' WHERE setting_key = 'partner_link_enabled';
-```
-
-All placements call `partner_link($label, $class)` in `includes/functions.php`. It reads `partner_link_url`, escapes it with `e()`, adds `target="_blank" rel="sponsored noopener noreferrer"`, and returns an empty string when `partner_link_enabled` is `0`. Always pair it with `sponsored_tag()` so the visible "Sponsored" or "Ad" label goes with it.
-
-| # | Placement | Label | File |
-| --- | --- | --- | --- |
-| 1 | Header nav: "🎁 Special Offers" | Ad | `includes/header.php` |
-| 2 | Home page banner below the how-it-works steps | Sponsored | `index.php` |
-| 3 | Create-greeting page box below the form (never between fields) | Sponsored | `create.php` |
-| 4 | Card view: subtle line below the card | Sponsored | `card.php` |
-| 5 | Template gallery: one box after every 6 templates | Sponsored | `templates.php` |
-| 6 | 404 page: third button "Browse Holiday Deals" | Ad | `includes/partials/not-found.php` |
-| 7 | Footer: text link plus a one-line disclosure on every page | Ad | `includes/footer.php` |
-
-The link is a plain anchor. It opens only on a user click. No redirects, popups, overlays or scripts are used, and it is never added to card URLs or share buttons. `/privacy/` and `/about/` carry a short advertising disclosure. If the partner ever sends a script snippet instead of a plain link, stop and review it first: it needs a Content-Security-Policy change and a privacy review.
 
 ## Testing checklist
 
-- [ ] `/`, `/create-greeting/`, `/templates/`, a card page, the 404 page and every footer show each sponsored placement with its visible "Sponsored" or "Ad" label.
-- [ ] Every sponsored placement is a plain link that opens in a new tab with `rel="sponsored noopener noreferrer"`, only after a click, and no overlay, popup or redirect appears.
-- [ ] Sponsored links never appear inside the Copy Link field, the share buttons, the card text or any shareable card URL.
-- [ ] With `partner_link_enabled = 0`, every placement, the header link, the footer link, the footer disclosure and the 404 third button disappear.
-- [ ] Create a card, open the link as a recipient, and confirm the card, countdown, snow or fireworks still work.
-- [ ] Import `database/schema.sql` on a fresh database and confirm the default settings, including `partner_link_url` and `partner_link_enabled`.
-
-## Security notes
-
-- All output is escaped with `e()`; all SQL uses prepared statements.
-- Forms use a CSRF token, a honeypot field and a session rate limit (8 cards per 10 minutes).
-- Cards are looked up by a random 12-character token.
-- `config.php` is never committed; `config.sample.php` holds placeholders only.
-- Never commit database dumps that contain real data.
-
-## License
-
-Private project. All rights reserved.
+- [ ] Home page loads, the countdown ticks and the heading days match the days box.
+- [ ] `/create-greeting/`: the Christmas and New Year tabs filter the templates and the combined template shows in both.
+- [ ] Create a card with emoji and a 600-character message. The browser opens `/card/#d=…`, the card shows the text, the theme colours, snow or fireworks, and the share panel at the top.
+- [ ] Open the card link in a fresh tab: the card and the share buttons below it show, and the link contains the whole card (long link note visible).
+- [ ] Copy link copies the link (Clipboard API or fallback); WhatsApp, Facebook, X and email buttons contain the card link.
+- [ ] An invalid hash (`/card/#d=bad`) shows the "expired or never existed" page. A payload with `expiresAt` in the past shows the same page.
+- [ ] "Use this message" on a message page opens the card maker with the message filled in and the matching tab selected.
+- [ ] Contact form: pressing send opens the email app with the message (or posts to Formspree when `SITE.formspreeEndpoint` is set).
+- [ ] Mobile width (390 px): the header is compact (brand + Create button, one line of links), the card is visible without scrolling and nothing scrolls sideways.
+- [ ] No console errors and no 404 responses for assets on any page.
+- [ ] All links and assets start with `/ChristmasToNewYear/`; nothing points to the domain root.

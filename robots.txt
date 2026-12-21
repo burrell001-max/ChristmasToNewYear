@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /ChristmasToNewYear/card/
+
+Sitemap: https://burrell001-max.github.io/ChristmasToNewYear/sitemap.xml

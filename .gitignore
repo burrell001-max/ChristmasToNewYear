@@ -1,13 +1,3 @@
-# Local configuration and secrets (never commit these)
-config.php
-.env
-.env.*
-*.log
-
-# Runtime folders
-/uploads/
-/logs/
-
 # OS and editor files
 .DS_Store
 Thumbs.db
@@ -17,3 +7,6 @@ Thumbs.db
 *.sublime-workspace
 *.swp
 .~lock.*
+
+# Node modules (the build script needs no dependencies)
+node_modules/
