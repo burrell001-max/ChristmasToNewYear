@@ -22,15 +22,26 @@
 <meta name="twitter:image" content="https://burrell001-max.github.io/ChristmasToNewYear/assets/img/og-default.png">
 <meta name="theme-color" content="#0d2818">
 <script>
-/* If a non-English language is saved, hide the English page until the language file loads. */
+/* On a first visit, pick a language from the browser's language list and save it.
+   A saved choice is never replaced. If the chosen language is not English, hide
+   the English page until its language file loads. */
 (function () {
-  try {
-    var lang = window.localStorage.getItem('ctny_lang');
-    if (lang && lang !== 'en') {
-      document.documentElement.classList.add('i18n-pending');
-      document.documentElement.setAttribute('lang', lang);
+  var SUPPORTED = { en: true, es: true, fr: true, de: true, pt: true, it: true, nl: true };
+  var lang = '';
+  try { lang = window.localStorage.getItem('ctny_lang') || ''; } catch (err) { /* storage blocked */ }
+  if (!lang) {
+    lang = 'en';
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().split('-')[0];
+      if (SUPPORTED[code]) { lang = code; break; }
     }
-  } catch (err) { /* storage blocked */ }
+    try { window.localStorage.setItem('ctny_lang', lang); } catch (err) { /* storage blocked */ }
+  }
+  if (SUPPORTED[lang] && lang !== 'en') {
+    document.documentElement.classList.add('i18n-pending');
+    document.documentElement.setAttribute('lang', lang);
+  }
 })();
 </script>
 <link rel="icon" href="/ChristmasToNewYear/assets/favicon.svg?v=93c53005aa" type="image/svg+xml">
@@ -83,7 +94,7 @@
     <h1 class="card-title" id="card-title" tabindex="-1"><span id="card-greeting"></span>, <span class="card-recipient" id="card-recipient"></span>!</h1>
     <p class="card-message" id="card-message"></p>
     <p class="card-signoff" id="card-signoff"></p>
-    <div class="countdown countdown-card" data-countdown data-mode="site" role="timer" aria-live="off"><p class="countdown-label" data-countdown-label>🎄 3 days until Christmas</p><div class="countdown-units" data-countdown-units><span class="countdown-unit"><strong data-unit="days">3</strong><small data-i18n="unit.days">days</small></span><span class="countdown-unit"><strong data-unit="hours">05</strong><small data-i18n="unit.hours">hours</small></span><span class="countdown-unit"><strong data-unit="minutes">08</strong><small data-i18n="unit.minutes">mins</small></span><span class="countdown-unit"><strong data-unit="seconds">08</strong><small data-i18n="unit.seconds">secs</small></span></div></div>
+    <div class="countdown countdown-card" data-countdown data-mode="site" role="timer" aria-live="off"><p class="countdown-label" data-countdown-label>🎄 3 days until Christmas</p><div class="countdown-units" data-countdown-units><span class="countdown-unit"><strong data-unit="days">3</strong><small data-i18n="unit.days">days</small></span><span class="countdown-unit"><strong data-unit="hours">05</strong><small data-i18n="unit.hours">hours</small></span><span class="countdown-unit"><strong data-unit="minutes">04</strong><small data-i18n="unit.minutes">mins</small></span><span class="countdown-unit"><strong data-unit="seconds">51</strong><small data-i18n="unit.seconds">secs</small></span></div></div>
   </article>
 
   <div class="cta-row card-actions card-part" hidden>
