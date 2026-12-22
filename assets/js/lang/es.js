@@ -590,6 +590,32 @@
             '¡Feliz Año Nuevo 2027! 🎆',
             '¡Salud por 2027! 🥂',
             'Año nuevo, comienzo brillante. ✨'
-        ]
+        ],
+
+        /* Títulos de página y descripciones para buscadores */
+        'page.home.title': 'Tarjetas de felicitación gratis de Navidad y Año Nuevo | ChristmasToNewYear',
+        'page.home.desc': 'Crea gratis una tarjeta navideña o de Año Nuevo animada en línea. Añade tu mensaje, consigue un enlace único y envía alegría en menos de un minuto. ¡Gratis! 🎄🎆✨',
+        'page.create.title': 'Creador de tarjetas de Navidad y Año Nuevo gratis | ChristmasToNewYear',
+        'page.create.desc': 'Crea una tarjeta navideña personalizada gratis en línea en menos de un minuto. Elige una plantilla, escribe un mensaje y comparte tu tarjeta con un solo enlace. 🎄🎆',
+        'page.templates.title': 'Plantillas de tarjetas de Navidad y Año Nuevo | ChristmasToNewYear',
+        'page.templates.desc': 'Mira 9 plantillas de tarjetas de felicitación animadas gratis: 4 de Navidad, 4 de Año Nuevo y un diseño combinado de Navidad a Año Nuevo. Elige una y envía alegría en un minuto. 🎄🎆',
+        'page.about.title': 'Acerca de ChristmasToNewYear | Tarjetas festivas animadas gratis',
+        'page.about.desc': 'Descubre cómo ChristmasToNewYear te ayuda a enviar tarjetas animadas gratis de Navidad y Año Nuevo con un solo enlace privado. Sin registro, sin apps y sin desorden. 🎄🎆',
+        'page.privacy.title': 'Política de privacidad de tarjetas festivas gratis | ChristmasToNewYear',
+        'page.privacy.desc': 'Cómo trata ChristmasToNewYear tus datos: sin cuentas, sin cookies y sin analítica. Las tarjetas viven dentro de su propio enlace y dejan de funcionar cuando caducan. 🎄',
+        'page.contact.title': 'Contacto | Tarjetas festivas gratis | ChristmasToNewYear',
+        'page.contact.desc': '¿Tienes preguntas, ideas o un problema con un enlace de tarjeta? Envía un mensaje al equipo de ChristmasToNewYear y te responderemos lo antes posible. 🎄',
+        'page.christmasCards.title': 'Tarjetas de Navidad gratis para enviar en línea | ChristmasToNewYear',
+        'page.christmasCards.desc': 'Envía tarjetas de Navidad gratis en línea con ChristmasToNewYear. Elige una plantilla festiva, añade tu mensaje y comparte un enlace en menos de un minuto. 🎄✨',
+        'page.newYearCards.title': 'Tarjetas de Año Nuevo 2027 gratis | ChristmasToNewYear',
+        'page.newYearCards.desc': 'Envía tarjetas de Año Nuevo 2027 gratis en línea. Elige una plantilla azul y dorada con fuegos artificiales, añade tus deseos y comparte un enlace en un minuto. 🎆🥂',
+        'page.christmasMessages.title': '18 mensajes de Navidad para amigos y familia | ChristmasToNewYear',
+        'page.christmasMessages.desc': '18 mensajes originales de Navidad para familia, amigos, compañeros y más. Encuentra las palabras adecuadas y envíalas en una tarjeta navideña animada gratis. 🎄',
+        'page.newYearWishes.title': '18 mejores deseos de Año Nuevo 2027 | ChristmasToNewYear',
+        'page.newYearWishes.desc': '18 deseos originales de Año Nuevo 2027: mensajes cálidos, divertidos y cortos para familia, amigos y compañeros. Envía el tuyo en una tarjeta animada gratis. 🎆🥂',
+        'page.card.title': 'Una tarjeta festiva para ti 🎄 | ChristmasToNewYear',
+        'page.card.desc': 'Abre tu tarjeta festiva personalizada. Crea y envía tu propia tarjeta animada gratis de Navidad o Año Nuevo en menos de un minuto.',
+        'page.notFound.title': 'Página no encontrada 🎄🎆 | ChristmasToNewYear',
+        'page.notFound.desc': '¡El trineo de Papá Noel y la cuenta atrás de Año Nuevo se desviaron! Vuelve al inicio o crea una tarjeta festiva en menos de un minuto.'
     };
 })();

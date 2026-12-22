@@ -269,6 +269,33 @@
     /* Apply / switch language                                            */
     /* ------------------------------------------------------------------ */
 
+    function setMeta(selector, value) {
+        var el = document.querySelector(selector);
+        if (el && value !== undefined) {
+            el.setAttribute('content', value);
+        }
+    }
+
+    /* Page title and meta description for the current page (data-page on html). */
+    function applyPageMeta(lang) {
+        var page = document.documentElement.getAttribute('data-page');
+        if (!page) {
+            return;
+        }
+        var title = lookup(lang, 'page.' + page + '.title');
+        if (title !== undefined) {
+            document.title = title;
+            setMeta('meta[property="og:title"]', title);
+            setMeta('meta[name="twitter:title"]', title);
+        }
+        var desc = lookup(lang, 'page.' + page + '.desc');
+        if (desc !== undefined) {
+            setMeta('meta[name="description"]', desc);
+            setMeta('meta[property="og:description"]', desc);
+            setMeta('meta[name="twitter:description"]', desc);
+        }
+    }
+
     function applyLang(lang) {
         if (!supported(lang)) {
             lang = DEFAULT_LANG;
@@ -277,6 +304,7 @@
         document.documentElement.setAttribute('lang', lang);
         applyStatic(lang);
         applyMessages(lang);
+        applyPageMeta(lang);
         Array.prototype.forEach.call(document.querySelectorAll('[data-lang-select]'), function (sel) {
             if (sel.value !== lang) {
                 sel.value = lang;

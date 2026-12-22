@@ -597,6 +597,32 @@
             'Bonne année 2027 ! 🎆',
             'Santé à 2027 ! 🥂',
             'Nouvelle année, nouveau départ lumineux. ✨'
-        ]
+        ],
+
+        /* Titres de page et descriptions pour les moteurs de recherche */
+        'page.home.title': 'Cartes de vœux gratuites de Noël et du Nouvel An | ChristmasToNewYear',
+        'page.home.desc': "Créez gratuitement une carte de vœux animée de Noël ou du Nouvel An en ligne. Ajoutez votre message, obtenez un lien unique et envoyez de la joie en moins d'une minute. Gratuit ! 🎄🎆✨",
+        'page.create.title': 'Créateur de cartes de vœux de Noël et du Nouvel An gratuit | ChristmasToNewYear',
+        'page.create.desc': "Créez gratuitement une carte de Noël personnalisée en ligne en moins d'une minute. Choisissez un modèle, écrivez un message de fête et partagez votre carte avec un seul lien. 🎄🎆",
+        'page.templates.title': 'Modèles de cartes de Noël et du Nouvel An | ChristmasToNewYear',
+        'page.templates.desc': 'Parcourez 9 modèles de cartes de vœux animées gratuites : 4 pour Noël, 4 pour le Nouvel An et un design combiné « De Noël au Nouvel An ». Choisissez-en un et envoyez de la joie en une minute. 🎄🎆',
+        'page.about.title': 'À propos de ChristmasToNewYear | Cartes de fête animées gratuites',
+        'page.about.desc': 'Découvrez comment ChristmasToNewYear vous aide à envoyer des cartes de vœux animées gratuites de Noël et du Nouvel An avec un seul lien privé. Sans inscription, sans appli et sans encombrement. 🎄🎆',
+        'page.privacy.title': 'Politique de confidentialité des cartes de vœux gratuites | ChristmasToNewYear',
+        'page.privacy.desc': 'Comment ChristmasToNewYear traite vos données : sans compte, sans cookie et sans analyse. Les cartes vivent dans leur propre lien et cessent de fonctionner après leur expiration. 🎄',
+        'page.contact.title': 'Contact | Cartes de fête gratuites | ChristmasToNewYear',
+        'page.contact.desc': "Des questions, des idées ou un problème avec un lien de carte ? Envoyez un message à l'équipe ChristmasToNewYear et nous vous répondrons dès que possible. 🎄",
+        'page.christmasCards.title': 'Cartes de vœux de Noël gratuites à envoyer en ligne | ChristmasToNewYear',
+        'page.christmasCards.desc': "Envoyez des cartes de vœux de Noël gratuites en ligne avec ChristmasToNewYear. Choisissez un modèle festif, ajoutez votre message et partagez un lien en moins d'une minute. 🎄✨",
+        'page.newYearCards.title': 'Cartes de vœux du Nouvel An 2027 gratuites | ChristmasToNewYear',
+        'page.newYearCards.desc': "Envoyez gratuitement des cartes de vœux du Nouvel An 2027 en ligne. Choisissez un modèle bleu nuit et or avec des feux d'artifice, ajoutez vos vœux et partagez un lien en une minute. 🎆🥂",
+        'page.christmasMessages.title': '18 messages de Noël pour la famille et les amis | ChristmasToNewYear',
+        'page.christmasMessages.desc': '18 messages de Noël originaux pour la famille, les amis, les collègues et plus. Trouvez les bons mots, puis envoyez-les dans une carte de Noël animée gratuite. 🎄',
+        'page.newYearWishes.title': '18 meilleurs vœux du Nouvel An 2027 | ChristmasToNewYear',
+        'page.newYearWishes.desc': '18 vœux originaux pour le Nouvel An 2027 : des messages chaleureux, drôles et courts pour la famille, les amis et les collègues. Envoyez le vôtre dans une carte animée gratuite. 🎆🥂',
+        'page.card.title': 'Une carte de fête pour vous 🎄 | ChristmasToNewYear',
+        'page.card.desc': "Ouvrez votre carte de fête personnalisée. Créez et envoyez votre propre carte de vœux animée gratuite de Noël ou du Nouvel An en moins d'une minute.",
+        'page.notFound.title': 'Page introuvable 🎄🎆 | ChristmasToNewYear',
+        'page.notFound.desc': "Le traîneau du Père Noël et le compte à rebours du Nouvel An ont fait un détour ! Revenez à l'accueil ou créez une carte de fête en moins d'une minute."
     };
 })();

@@ -596,6 +596,32 @@
             'Frohes neues Jahr 2027! 🎆',
             'Prost auf 2027! 🥂',
             'Neues Jahr, heller Start. ✨'
-        ]
+        ],
+
+        /* Seitentitel und Beschreibungen für Suchmaschinen */
+        'page.home.title': 'Kostenlose Weihnachts- & Neujahrskarten | ChristmasToNewYear',
+        'page.home.desc': 'Erstelle online kostenlos eine animierte Weihnachts- oder Neujahrskarte. Füge deine Nachricht hinzu, erhalte einen eigenen Link und sende Freude in weniger als einer Minute. Gratis! 🎄🎆✨',
+        'page.create.title': 'Kostenloser Kartenmacher für Weihnachten & Neujahr | ChristmasToNewYear',
+        'page.create.desc': 'Erstelle in weniger als einer Minute online eine kostenlose persönliche Weihnachtskarte. Wähle eine Vorlage, schreibe eine Festtagsnachricht und teile deine Karte mit einem Link. 🎄🎆',
+        'page.templates.title': 'Vorlagen für Weihnachts- & Neujahrskarten | ChristmasToNewYear',
+        'page.templates.desc': 'Entdecke 9 kostenlose animierte Grußkartenvorlagen: 4 für Weihnachten, 4 für Neujahr und ein kombiniertes Design „Weihnachten bis Neujahr“. Wähle eine und sende Freude in einer Minute. 🎄🎆',
+        'page.about.title': 'Über ChristmasToNewYear | Kostenlose animierte Festtagskarten',
+        'page.about.desc': 'Erfahre, wie ChristmasToNewYear dir hilft, kostenlose animierte Weihnachts- und Neujahrsgrußkarten mit einem einzigen privaten Link zu senden. Ohne Anmeldung, ohne Apps, ohne Ballast. 🎄🎆',
+        'page.privacy.title': 'Datenschutzerklärung für kostenlose Festtagskarten | ChristmasToNewYear',
+        'page.privacy.desc': 'So geht ChristmasToNewYear mit deinen Daten um: keine Konten, keine Cookies, keine Analyse. Karten leben in ihrem eigenen Link und funktionieren nicht mehr, wenn sie ablaufen. 🎄',
+        'page.contact.title': 'Kontakt | Kostenlose Festtagskarten | ChristmasToNewYear',
+        'page.contact.desc': 'Fragen, Ideen oder ein Problem mit einem Kartenlink? Schreib dem ChristmasToNewYear-Team eine Nachricht, und wir antworten so schnell wir können. 🎄',
+        'page.christmasCards.title': 'Kostenlose Weihnachtsgrußkarten zum Online-Versenden | ChristmasToNewYear',
+        'page.christmasCards.desc': 'Versende mit ChristmasToNewYear kostenlose Weihnachtsgrußkarten online. Wähle eine festliche Vorlage, füge deine Nachricht hinzu und teile einen Link in weniger als einer Minute. 🎄✨',
+        'page.newYearCards.title': 'Kostenlose Neujahrsgrußkarten für 2027 | ChristmasToNewYear',
+        'page.newYearCards.desc': 'Versende kostenlose Neujahrsgrußkarten für 2027 online. Wähle eine Vorlage in Nachtblau und Gold mit Feuerwerk, füge deine Wünsche hinzu und teile einen Link in einer Minute. 🎆🥂',
+        'page.christmasMessages.title': '18 Weihnachtsgrüße für Freunde & Familie | ChristmasToNewYear',
+        'page.christmasMessages.desc': '18 originelle Weihnachtsgrüße für Familie, Freunde, Kollegen und mehr. Finde die richtigen Worte und verschicke sie in einer kostenlosen animierten Weihnachtskarte. 🎄',
+        'page.newYearWishes.title': '18 Neujahrswünsche 2027 für Freunde & Familie | ChristmasToNewYear',
+        'page.newYearWishes.desc': '18 originelle Neujahrswünsche für 2027: warme, lustige und kurze Botschaften für Familie, Freunde und Kollegen. Verschicke deine in einer kostenlosen animierten E-Karte. 🎆🥂',
+        'page.card.title': 'Eine Festtagskarte für dich 🎄 | ChristmasToNewYear',
+        'page.card.desc': 'Öffne deine persönliche Festtagskarte. Erstelle und versende deine eigene kostenlose animierte Weihnachts- oder Neujahrskarte in weniger als einer Minute.',
+        'page.notFound.title': 'Seite nicht gefunden 🎄🎆 | ChristmasToNewYear',
+        'page.notFound.desc': 'Der Schlitten des Weihnachtsmanns und der Neujahrs-Countdown haben einen Umweg genommen! Geh zurück zur Startseite oder erstelle in weniger als einer Minute eine Festtagskarte.'
     };
 })();

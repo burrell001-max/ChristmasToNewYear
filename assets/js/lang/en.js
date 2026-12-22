@@ -537,6 +537,32 @@
         'error.checkForm': 'Please check the form: {list}',
         'contact.sent': '✅ Thank you! Your message is on its way. We will get back to you at the email address you gave us.',
         'contact.failed': 'We could not send your message right now. Please try again in a moment, or write to {email} directly.',
-        'contact.mailtoInfo': 'Your email app should open now with your message ready to send to {email}. If nothing opens, write to {email} directly.'
+        'contact.mailtoInfo': 'Your email app should open now with your message ready to send to {email}. If nothing opens, write to {email} directly.',
+
+        /* Page titles and meta descriptions */
+        'page.home.title': 'Free Christmas & New Year E-Cards | ChristmasToNewYear',
+        'page.home.desc': 'Create a free animated Christmas or New Year greeting card online. Add your message, get a unique link and send joy in under a minute. Free! 🎄🎆✨',
+        'page.create.title': 'Free Christmas & New Year Card Maker | ChristmasToNewYear',
+        'page.create.desc': 'Create a free personalized Christmas card online in under a minute. Pick a template, write a holiday message and share your card with one link. 🎄🎆',
+        'page.templates.title': 'Christmas & New Year Card Templates | ChristmasToNewYear',
+        'page.templates.desc': 'Browse 9 free animated greeting card templates: 4 Christmas, 4 New Year and a combined Christmas to New Year design. Pick one and send joy in a minute. 🎄🎆',
+        'page.about.title': 'About ChristmasToNewYear | Free Animated Holiday Cards',
+        'page.about.desc': 'Learn how ChristmasToNewYear helps you send free animated Christmas and New Year greeting cards with one private link. No sign-up, no apps, no clutter. 🎄🎆',
+        'page.privacy.title': 'Privacy Policy for Free Holiday E-Cards | ChristmasToNewYear',
+        'page.privacy.desc': 'How ChristmasToNewYear handles your data: no accounts, no cookies, no analytics. Cards live inside their own link and stop working after they expire. 🎄',
+        'page.contact.title': 'Contact Us | Free Holiday Cards | ChristmasToNewYear',
+        'page.contact.desc': 'Questions, ideas or a problem with a greeting card link? Send the ChristmasToNewYear team a message and we will get back to you as soon as we can. 🎄',
+        'page.christmasCards.title': 'Free Christmas Greeting Cards | ChristmasToNewYear',
+        'page.christmasCards.desc': 'Send free Christmas greeting cards online with ChristmasToNewYear. Pick a festive template, add your message and share one link in under a minute. 🎄✨',
+        'page.newYearCards.title': 'Free New Year Greeting Cards 2027 | ChristmasToNewYear',
+        'page.newYearCards.desc': 'Send free New Year greeting cards for 2027 online. Choose a navy-and-gold template with fireworks, add your wishes and share one link in a minute. 🎆🥂',
+        'page.christmasMessages.title': '42 Christmas Messages for Friends & Family | ChristmasToNewYear',
+        'page.christmasMessages.desc': '42 original Christmas messages for family, friends, coworkers and more. Find the right words, then send them in a free animated Christmas card. 🎄',
+        'page.newYearWishes.title': '42 Best New Year Wishes for 2027 | ChristmasToNewYear',
+        'page.newYearWishes.desc': '42 original New Year wishes for 2027: warm, funny and short messages for family, friends and coworkers. Send yours in a free animated e-card. 🎆🥂',
+        'page.card.title': 'A holiday card for you 🎄 | ChristmasToNewYear',
+        'page.card.desc': 'Open your personalized holiday card. Create and send your own free animated Christmas or New Year greeting card in under a minute.',
+        'page.notFound.title': 'Page Not Found 🎄🎆 | ChristmasToNewYear',
+        'page.notFound.desc': "Santa's sleigh and the New Year countdown both took a detour! Head back home or create a holiday greeting card in under a minute."
     };
 })();

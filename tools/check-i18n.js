@@ -45,11 +45,35 @@ const scripts = ['assets/js/main.js', 'assets/js/i18n.js', 'assets/js/data.js']
     .join('\n');
 const dynamicPrefixes = [
     'greeting.', 'template.', 'card.season.', 'countdown.christmas.', 'countdown.newyear.',
-    'error.', 'card.', 'gift.', 'contact.'
+    'error.', 'card.', 'gift.', 'contact.', 'page.'
 ];
 
+// Every page key used on <html data-page="..."> needs a title and a description.
+const pageKeys = new Set();
+const rePage = /<html[^>]*data-page="([^"]+)"/g;
+pages.forEach((rel) => {
+    const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    let m;
+    while ((m = rePage.exec(html)) !== null) {
+        pageKeys.add(m[1]);
+    }
+});
+
 let failures = 0;
+[...pageKeys].sort().forEach((page) => {
+    ['title', 'desc'].forEach((field) => {
+        const key = 'page.' + page + '.' + field;
+        if (!(key in en)) {
+            failures += 1;
+            console.log('MISSING en.js key ' + key);
+        }
+        if (!usedKeys.has(key)) {
+            usedKeys.add(key);
+        }
+    });
+});
 const missingEn = [...usedKeys].filter((k) => !(k in en)).sort();
+console.log('Page meta keys checked: ' + (pageKeys.size * 2));
 if (missingEn.length) {
     failures += missingEn.length;
     console.log('KEYS USED IN HTML BUT MISSING IN en.js:\n  ' + missingEn.join('\n  '));

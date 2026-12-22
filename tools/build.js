@@ -395,6 +395,23 @@ ${langScripts}
 `;
 }
 
+/* Each page has its own title and meta description keys in the language files:
+ * page.<key>.title and page.<key>.desc. i18n.js applies them on load. */
+const PAGE_KEYS = {
+    '': 'home',
+    'create-greeting': 'create',
+    'templates': 'templates',
+    'about': 'about',
+    'privacy': 'privacy',
+    'contact': 'contact',
+    'christmas-greeting-cards': 'christmasCards',
+    'new-year-greeting-cards': 'newYearCards',
+    'christmas-messages': 'christmasMessages',
+    'new-year-wishes': 'newYearWishes',
+    'card': 'card',
+    '404': 'notFound'
+};
+
 /**
  * Full HTML document.
  * opts: path, title, description, robots, ogImage, ogType, schema, activeNav,
@@ -407,9 +424,10 @@ function layout(opts) {
     const robots = opts.robots || 'index, follow';
     const theme = opts.theme || 'christmas';
     const bodyClass = opts.bodyClass || '';
+    const pageKey = PAGE_KEYS[opts.path] || 'home';
 
     return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="${pageKey}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

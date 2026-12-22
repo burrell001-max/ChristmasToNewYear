@@ -598,6 +598,32 @@
             'Gelukkig nieuwjaar 2027! 🎆',
             'Proost op 2027! 🥂',
             'Nieuw jaar, stralende start. ✨'
-        ]
+        ],
+
+        /* Paginatitels en metabeschrijvingen voor zoekmachines */
+        'page.home.title': 'Gratis kerst- en nieuwjaarskaarten | ChristmasToNewYear',
+        'page.home.desc': 'Maak online gratis een geanimeerde kerst- of nieuwjaarskaart. Voeg je bericht toe, krijg een unieke link en stuur vreugde in minder dan een minuut. Gratis! 🎄🎆✨',
+        'page.create.title': 'Gratis kaartenmaker voor Kerstmis en Nieuwjaar | ChristmasToNewYear',
+        'page.create.desc': 'Maak in minder dan een minuut online een gratis persoonlijke kerstkaart. Kies een sjabloon, schrijf een feestbericht en deel je kaart met één link. 🎄🎆',
+        'page.templates.title': 'Sjablonen voor kerst- en nieuwjaarskaarten | ChristmasToNewYear',
+        'page.templates.desc': 'Bekijk 9 gratis geanimeerde wenskaartsjablonen: 4 voor Kerstmis, 4 voor Nieuwjaar en één gecombineerd ontwerp "Kerstmis tot Nieuwjaar". Kies er één en stuur vreugde in een minuut. 🎄🎆',
+        'page.about.title': 'Over ChristmasToNewYear | Gratis geanimeerde feestkaarten',
+        'page.about.desc': 'Lees hoe ChristmasToNewYear je helpt om gratis geanimeerde kerst- en nieuwjaarswenskaarten te sturen met één privélink. Geen registratie, geen apps en geen rommel. 🎄🎆',
+        'page.privacy.title': 'Privacybeleid voor gratis feestkaarten | ChristmasToNewYear',
+        'page.privacy.desc': 'Hoe ChristmasToNewYear met je gegevens omgaat: geen accounts, geen cookies en geen analytics. Kaarten zitten in hun eigen link en werken niet meer nadat ze verlopen. 🎄',
+        'page.contact.title': 'Contact | Gratis feestkaarten | ChristmasToNewYear',
+        'page.contact.desc': 'Vragen, ideeën of een probleem met een kaartlink? Stuur het ChristmasToNewYear-team een bericht en we antwoorden zo snel als we kunnen. 🎄',
+        'page.christmasCards.title': 'Gratis kerstwenskaarten om online te versturen | ChristmasToNewYear',
+        'page.christmasCards.desc': 'Stuur gratis kerstwenskaarten online met ChristmasToNewYear. Kies een feestelijk sjabloon, voeg je bericht toe en deel één link in minder dan een minuut. 🎄✨',
+        'page.newYearCards.title': 'Gratis nieuwjaarswenskaarten voor 2027 | ChristmasToNewYear',
+        'page.newYearCards.desc': 'Stuur online gratis nieuwjaarswenskaarten voor 2027. Kies een sjabloon in marineblauw en goud met vuurwerk, voeg je wensen toe en deel één link in een minuut. 🎆🥂',
+        'page.christmasMessages.title': '18 kerstwensen voor vrienden & familie | ChristmasToNewYear',
+        'page.christmasMessages.desc': "18 originele kerstwensen voor familie, vrienden, collega's en meer. Vind de juiste woorden en verstuur ze in een gratis geanimeerde kerstkaart. 🎄",
+        'page.newYearWishes.title': '18 nieuwjaarswensen 2027 voor vrienden & familie | ChristmasToNewYear',
+        'page.newYearWishes.desc': "18 originele nieuwjaarswensen voor 2027: warme, grappige en korte berichten voor familie, vrienden en collega's. Verstuur de jouwe in een gratis geanimeerde e-card. 🎆🥂",
+        'page.card.title': 'Een feestkaart voor jou 🎄 | ChristmasToNewYear',
+        'page.card.desc': 'Open je persoonlijke feestkaart. Maak en verstuur je eigen gratis geanimeerde kerst- of nieuwjaarskaart in minder dan een minuut.',
+        'page.notFound.title': 'Pagina niet gevonden 🎄🎆 | ChristmasToNewYear',
+        'page.notFound.desc': 'De slee van de kerstman en het nieuwjaarsaftellen zijn omgeleid! Ga terug naar de startpagina of maak in minder dan een minuut een feestkaart.'
     };
 })();

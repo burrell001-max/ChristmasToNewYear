@@ -571,6 +571,32 @@
             'Buon anno 2027! 🎆',
             'Un brindisi al 2027! 🥂',
             'Nuovo anno, inizio luminoso. ✨'
-        ]
+        ],
+
+        /* Titoli di pagina e descrizioni per i motori di ricerca */
+        'page.home.title': "Biglietti d'auguri di Natale e nuovo anno gratis | ChristmasToNewYear",
+        'page.home.desc': "Crea online un biglietto d'auguri animato di Natale o di fine anno, gratis. Aggiungi il tuo messaggio, ottieni un link unico e porta gioia in meno di un minuto. Gratis! 🎄🎆✨",
+        'page.create.title': "Creatore di biglietti d'auguri di Natale e nuovo anno gratis | ChristmasToNewYear",
+        'page.create.desc': "Crea online un biglietto di Natale personalizzato e gratuito in meno di un minuto. Scegli un modello, scrivi un messaggio di auguri e condividi il tuo biglietto con un solo link. 🎄🎆",
+        'page.templates.title': 'Modelli di biglietti di Natale e nuovo anno | ChristmasToNewYear',
+        'page.templates.desc': "Sfoglia 9 modelli di biglietti d'auguri animati e gratuiti: 4 per Natale, 4 per il nuovo anno e un design combinato \"Dal Natale al nuovo anno\". Scegline uno e porta gioia in un minuto. 🎄🎆",
+        'page.about.title': 'Informazioni su ChristmasToNewYear | Biglietti festosi animati gratis',
+        'page.about.desc': "Scopri come ChristmasToNewYear ti aiuta a inviare biglietti d'auguri animati e gratuiti di Natale e fine anno con un solo link privato. Senza registrazione, senza app e senza confusione. 🎄🎆",
+        'page.privacy.title': 'Informativa sulla privacy dei biglietti festosi gratis | ChristmasToNewYear',
+        'page.privacy.desc': 'Come ChristmasToNewYear gestisce i tuoi dati: nessun account, nessun cookie e nessuna analisi. I biglietti vivono nel proprio link e smettono di funzionare quando scadono. 🎄',
+        'page.contact.title': 'Contatti | Biglietti festosi gratis | ChristmasToNewYear',
+        'page.contact.desc': 'Domande, idee o un problema con un link di un biglietto? Scrivi un messaggio al team di ChristmasToNewYear e ti risponderemo il prima possibile. 🎄',
+        'page.christmasCards.title': "Biglietti d'auguri di Natale gratuiti da inviare online | ChristmasToNewYear",
+        'page.christmasCards.desc': "Invia biglietti d'auguri di Natale gratuiti online con ChristmasToNewYear. Scegli un modello festoso, aggiungi il tuo messaggio e condividi un link in meno di un minuto. 🎄✨",
+        'page.newYearCards.title': "Biglietti d'auguri per il nuovo anno 2027 gratuiti | ChristmasToNewYear",
+        'page.newYearCards.desc': "Invia online biglietti d'auguri gratuiti per il nuovo anno 2027. Scegli un modello blu notte e oro con fuochi d'artificio, aggiungi i tuoi auguri e condividi un link in un minuto. 🎆🥂",
+        'page.christmasMessages.title': '18 messaggi di Natale per amici e famiglia | ChristmasToNewYear',
+        'page.christmasMessages.desc': '18 messaggi di Natale originali per famiglia, amici, colleghi e altro. Trova le parole giuste e inviale in un biglietto di Natale animato e gratuito. 🎄',
+        'page.newYearWishes.title': '18 migliori auguri per il nuovo anno 2027 | ChristmasToNewYear',
+        'page.newYearWishes.desc': '18 auguri originali per il nuovo anno 2027: messaggi calorosi, divertenti e brevi per famiglia, amici e colleghi. Invia i tuoi in un biglietto animato gratuito. 🎆🥂',
+        'page.card.title': 'Un biglietto festoso per te 🎄 | ChristmasToNewYear',
+        'page.card.desc': "Apri il tuo biglietto festoso personalizzato. Crea e invia il tuo biglietto d'auguri animato e gratuito di Natale o nuovo anno in meno di un minuto.",
+        'page.notFound.title': 'Pagina non trovata 🎄🎆 | ChristmasToNewYear',
+        'page.notFound.desc': 'La slitta di Babbo Natale e il conto alla rovescia per il nuovo anno hanno fatto una deviazione! Torna alla home o crea un biglietto festoso in meno di un minuto.'
     };
 })();

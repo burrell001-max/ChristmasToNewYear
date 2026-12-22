@@ -591,6 +591,32 @@
             'Feliz Ano Novo 2027! 🎆',
             'Um brinde a 2027! 🥂',
             'Ano novo, começo brilhante. ✨'
-        ]
+        ],
+
+        /* Títulos de página e descrições para mecanismos de busca */
+        'page.home.title': 'Cartões de Natal e Ano Novo grátis | ChristmasToNewYear',
+        'page.home.desc': 'Crie online um cartão de Natal ou Ano Novo animado e grátis. Adicione sua mensagem, receba um link exclusivo e espalhe alegria em menos de um minuto. Grátis! 🎄🎆✨',
+        'page.create.title': 'Criador de cartões de Natal e Ano Novo grátis | ChristmasToNewYear',
+        'page.create.desc': 'Crie online um cartão de Natal personalizado e grátis em menos de um minuto. Escolha um modelo, escreva uma mensagem de festas e compartilhe seu cartão com um único link. 🎄🎆',
+        'page.templates.title': 'Modelos de cartões de Natal e Ano Novo | ChristmasToNewYear',
+        'page.templates.desc': 'Veja 9 modelos de cartões de felicitações animados e grátis: 4 de Natal, 4 de Ano Novo e um design combinado "Do Natal ao Ano Novo". Escolha um e espalhe alegria em um minuto. 🎄🎆',
+        'page.about.title': 'Sobre o ChristmasToNewYear | Cartões de festas animados grátis',
+        'page.about.desc': 'Saiba como o ChristmasToNewYear ajuda você a enviar cartões de felicitações animados e grátis de Natal e Ano Novo com um único link privado. Sem cadastro, sem apps e sem bagunça. 🎄🎆',
+        'page.privacy.title': 'Política de privacidade dos cartões de festas grátis | ChristmasToNewYear',
+        'page.privacy.desc': 'Como o ChristmasToNewYear trata seus dados: sem contas, sem cookies e sem análise. Os cartões ficam dentro do próprio link e param de funcionar quando expiram. 🎄',
+        'page.contact.title': 'Contato | Cartões de festas grátis | ChristmasToNewYear',
+        'page.contact.desc': 'Perguntas, ideias ou um problema com um link de cartão? Envie uma mensagem para a equipe do ChristmasToNewYear e responderemos o mais rápido possível. 🎄',
+        'page.christmasCards.title': 'Cartões de Natal grátis para enviar online | ChristmasToNewYear',
+        'page.christmasCards.desc': 'Envie cartões de Natal grátis online com o ChristmasToNewYear. Escolha um modelo festivo, adicione sua mensagem e compartilhe um link em menos de um minuto. 🎄✨',
+        'page.newYearCards.title': 'Cartões de Ano Novo 2027 grátis | ChristmasToNewYear',
+        'page.newYearCards.desc': 'Envie cartões de Ano Novo 2027 grátis online. Escolha um modelo azul-marinho e dourado com fogos de artifício, adicione seus desejos e compartilhe um link em um minuto. 🎆🥂',
+        'page.christmasMessages.title': '18 mensagens de Natal para amigos e família | ChristmasToNewYear',
+        'page.christmasMessages.desc': '18 mensagens de Natal originais para família, amigos, colegas e mais. Encontre as palavras certas e envie em um cartão de Natal animado e grátis. 🎄',
+        'page.newYearWishes.title': '18 melhores desejos de Ano Novo 2027 | ChristmasToNewYear',
+        'page.newYearWishes.desc': '18 desejos originais de Ano Novo para 2027: mensagens calorosas, engraçadas e curtas para família, amigos e colegas. Envie o seu em um cartão animado grátis. 🎆🥂',
+        'page.card.title': 'Um cartão de festas para você 🎄 | ChristmasToNewYear',
+        'page.card.desc': 'Abra seu cartão de festas personalizado. Crie e envie seu próprio cartão de felicitações animado e grátis de Natal ou Ano Novo em menos de um minuto.',
+        'page.notFound.title': 'Página não encontrada 🎄🎆 | ChristmasToNewYear',
+        'page.notFound.desc': 'O trenó do Papai Noel e a contagem regressiva de Ano Novo pegaram um desvio! Volte para o início ou crie um cartão de festas em menos de um minuto.'
     };
 })();
