@@ -29,6 +29,7 @@
         'sponsored.boxText': 'Scopri le offerte natalizie del nostro partner.',
         'sponsored.createBoxText': 'Prima di andare: scopri le offerte natalizie del nostro partner.',
         'sponsored.bannerText': 'Cerchi occasioni stagionali? Scopri le offerte del nostro partner.',
+        'sponsored.imageAlt': 'Regali delle feste',
 
         'footer.tagline': 'Porta la gioia dal Natale al nuovo anno 🎄🎆',
         'footer.createAria': 'Crea un biglietto',

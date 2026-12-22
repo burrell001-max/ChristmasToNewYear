@@ -861,6 +861,60 @@
         }
     }
 
+    /** Compact sponsored box inside the share panel. Hidden when partner links are off. */
+    function buildShareSponsored() {
+        if (!data || !data.SITE || !data.SITE.partnerEnabled || !data.SITE.partnerUrl) {
+            return null;
+        }
+        var url = data.SITE.partnerUrl;
+        var aside = document.createElement('aside');
+        aside.className = 'sponsored-box sponsored-compact sponsored-share-box';
+        aside.setAttribute('aria-label', t('sponsored.ariaOffer', null, 'Sponsored offer'));
+
+        var tag = document.createElement('span');
+        tag.className = 'sponsored-tag';
+        tag.setAttribute('data-i18n', 'sponsored.label');
+        tag.textContent = t('sponsored.label', null, 'Sponsored');
+        aside.appendChild(tag);
+
+        var row = document.createElement('div');
+        row.className = 'sponsored-row';
+
+        var media = document.createElement('a');
+        media.className = 'sponsored-media sponsored-thumb-link';
+        media.href = url;
+        media.target = '_blank';
+        media.rel = 'sponsored noopener noreferrer';
+        var img = document.createElement('img');
+        img.src = BASE + 'assets/img/sponsored-square.svg';
+        img.alt = t('sponsored.imageAlt', null, 'Holiday gifts');
+        img.setAttribute('data-i18n-alt', 'sponsored.imageAlt');
+        img.width = 96;
+        img.height = 96;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        media.appendChild(img);
+        row.appendChild(media);
+
+        var copy = document.createElement('div');
+        copy.className = 'sponsored-copy';
+        var text = document.createElement('p');
+        text.setAttribute('data-i18n', 'sponsored.boxText');
+        text.textContent = t('sponsored.boxText', null, 'Browse holiday deals from our partner.');
+        copy.appendChild(text);
+        var btn = document.createElement('a');
+        btn.className = 'btn btn-gold btn-sm';
+        btn.href = url;
+        btn.target = '_blank';
+        btn.rel = 'sponsored noopener noreferrer';
+        btn.setAttribute('data-i18n', 'sponsored.viewOffer');
+        btn.textContent = t('sponsored.viewOffer', null, 'View offer');
+        copy.appendChild(btn);
+        row.appendChild(copy);
+        aside.appendChild(row);
+        return aside;
+    }
+
     function buildSharePanel(options) {
         var section = document.createElement('section');
         section.className = 'share-panel';
@@ -1038,6 +1092,11 @@
         note.className = 'share-note';
         note.textContent = t('card.shareNote', null, 'The whole card is inside this link, so the link stays long. Share this exact link so the card opens the same way for everyone.');
         section.appendChild(note);
+
+        var sponsor = buildShareSponsored();
+        if (sponsor) {
+            section.appendChild(sponsor);
+        }
 
         return section;
     }
@@ -1240,6 +1299,7 @@
             gate.hidden = true;
             gate.classList.remove('is-open');
             stage.classList.remove('gift-locked');
+            document.body.classList.remove('gift-locked');
             var title = document.getElementById('card-title');
             if (title) {
                 if (!title.hasAttribute('tabindex')) {
@@ -1300,6 +1360,7 @@
 
         // Hide the card only now that the script is running; the gift covers it.
         stage.classList.add('gift-locked');
+        document.body.classList.add('gift-locked');
         gate.hidden = false;
         announce(currentAnnouncement());
     }

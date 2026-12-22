@@ -31,6 +31,7 @@
         'sponsored.boxText': 'Découvrez les offres de fête de notre partenaire.',
         'sponsored.createBoxText': 'Avant de partir : découvrez les offres de fête de notre partenaire.',
         'sponsored.bannerText': 'Vous cherchez des bonnes affaires de saison ? Découvrez les offres de fête de notre partenaire.',
+        'sponsored.imageAlt': 'Cadeaux de fête',
 
         /* Footer */
         'footer.tagline': "Envoyez de la joie de Noël jusqu'au Nouvel An 🎄🎆",

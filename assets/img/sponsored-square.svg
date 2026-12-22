@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Holiday gifts illustration">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A81C33"/><stop offset="1" stop-color="#3B0F3A"/></linearGradient></defs>
+<rect width="600" height="600" fill="url(#bg)"/>
+<circle cx="50" cy="60" r="3" fill="#F7F4EE" opacity="0.7"/><circle cx="520" cy="90" r="3" fill="#F7F4EE" opacity="0.6"/><circle cx="300" cy="40" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="80" cy="500" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="500" cy="520" r="3" fill="#F7F4EE" opacity="0.6"/><circle cx="260" cy="560" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="560" cy="300" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="40" cy="300" r="2" fill="#F7F4EE" opacity="0.5"/>
+<g transform="rotate(-4 145 465)">
+  <rect x="70" y="338.25" width="150" height="126.75" rx="6" fill="#2F7D4F"/>
+  <rect x="131.5" y="338.25" width="27" height="126.75" fill="#F2C14E"/>
+  <rect x="64" y="302.5" width="162" height="35.75" rx="6" fill="#2F7D4F"/>
+  <rect x="131.5" y="302.5" width="27" height="35.75" fill="#F2C14E"/>
+  <path d="M145 302.5 C 88 247.25, 82 304.5, 145 302.5 C 208 304.5, 202 247.25, 145 302.5Z" fill="#F2C14E"/>
+  <circle cx="145" cy="302.5" r="10.5" fill="#F2C14E"/>
+</g><g transform="rotate(2 301.25 465)">
+  <rect x="207.5" y="279.75" width="187.5" height="185.25" rx="6" fill="#F7F4EE"/>
+  <rect x="284.375" y="279.75" width="33.75" height="185.25" fill="#2F7D4F"/>
+  <rect x="201.5" y="227.5" width="199.5" height="52.25" rx="6" fill="#E9E3D5"/>
+  <rect x="284.375" y="227.5" width="33.75" height="52.25" fill="#2F7D4F"/>
+  <path d="M301.25 227.5 C 230 146.75, 222.5 229.5, 301.25 227.5 C 380 229.5, 372.5 146.75, 301.25 227.5Z" fill="#2F7D4F"/>
+  <circle cx="301.25" cy="227.5" r="13.125" fill="#2F7D4F"/>
+</g><g transform="rotate(5 451.25 465)">
+  <rect x="382.5" y="357.75" width="137.5" height="107.25" rx="6" fill="#2A4B9B"/>
+  <rect x="438.875" y="357.75" width="24.75" height="107.25" fill="#F2C14E"/>
+  <rect x="376.5" y="327.5" width="149.5" height="30.25" rx="6" fill="#2A4B9B"/>
+  <rect x="438.875" y="327.5" width="24.75" height="30.25" fill="#F2C14E"/>
+  <path d="M451.25 327.5 C 399 280.75, 393.5 329.5, 451.25 327.5 C 509 329.5, 503.5 280.75, 451.25 327.5Z" fill="#F2C14E"/>
+  <circle cx="451.25" cy="327.5" r="9.625" fill="#F2C14E"/>
+</g><polygon points="145,220 150.3,232.7 164,233.8 153.6,242.8 156.8,256.2 145,249 133.2,256.2 136.4,242.8 126,233.8 139.7,232.7" fill="#F2C14E"/><polygon points="482.5,250 486.5,259.5 496.8,260.4 488.9,267.1 491.3,277.1 482.5,271.8 473.7,277.1 476.1,267.1 468.2,260.4 478.5,259.5" fill="#F7F4EE"/><polygon points="307.5,172.5 310.8,180.4 319.4,181.1 312.8,186.7 314.8,195.1 307.5,190.6 300.2,195.1 302.2,186.7 295.6,181.1 304.2,180.4" fill="#F2C14E"/>
+</svg>

@@ -31,6 +31,7 @@
         'sponsored.boxText': 'Confira as ofertas de feriado do nosso parceiro.',
         'sponsored.createBoxText': 'Antes de ir: confira as ofertas de feriado do nosso parceiro.',
         'sponsored.bannerText': 'Procurando promoções da temporada? Explore as ofertas de feriado do nosso parceiro.',
+        'sponsored.imageAlt': 'Presentes de feriado',
 
         /* Footer */
         'footer.tagline': 'Envie alegria do Natal ao Ano Novo 🎄🎆',

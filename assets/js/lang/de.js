@@ -31,6 +31,7 @@
         'sponsored.boxText': 'Entdecke Weihnachtsangebote von unserem Partner.',
         'sponsored.createBoxText': 'Bevor du gehst: Entdecke Weihnachtsangebote von unserem Partner.',
         'sponsored.bannerText': 'Auf der Suche nach saisonalen Schnäppchen? Entdecke Angebote von unserem Partner.',
+        'sponsored.imageAlt': 'Festtagsgeschenke',
 
         /* Footer */
         'footer.tagline': 'Freude von Weihnachten bis ins neue Jahr schicken 🎄🎆',

@@ -1944,7 +1944,8 @@ textarea[aria-invalid="true"] {
   color: var(--text);
 }
 
-.card-stage.gift-locked ~ .site-footer .footer-sponsor {
+.card-stage.gift-locked ~ .site-footer .footer-sponsor,
+.page-card.gift-locked .footer-sponsor {
   display: none;
 }
 
@@ -2103,6 +2104,90 @@ textarea[aria-invalid="true"] {
 
 .sponsored-banner {
   margin-top: 0;
+}
+
+.sponsored-compact {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0.8rem 1rem;
+  text-align: left;
+}
+
+.sponsored-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.sponsored-media {
+  display: block;
+  flex: 0 0 auto;
+  line-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sponsored-media img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.sponsored-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sponsored-copy p {
+  overflow-wrap: anywhere;
+}
+
+.sponsored-banner-wide {
+  flex-direction: column;
+  align-items: center;
+  text-align: left;
+}
+
+.sponsored-banner-wide .sponsored-row {
+  gap: 1rem;
+}
+
+.sponsored-banner-wide .sponsored-media {
+  width: min(300px, 46%);
+}
+
+.sponsored-banner-wide .sponsored-media img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.sponsored-banner-wide .sponsored-copy {
+  flex: 1 1 220px;
+}
+
+.footer-sponsor.sponsored-card-box {
+  max-width: 560px;
+  margin: 0.9rem auto 0;
+}
+
+.footer-sponsor.sponsored-card-box .sponsored-media {
+  text-decoration: none;
+}
+
+.footer-sponsor.sponsored-card-box a.btn {
+  color: var(--gold-ink);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .nav-sponsored {
@@ -2321,6 +2406,20 @@ textarea[aria-invalid="true"] {
 
   .footer-sponsored {
     flex-wrap: wrap;
+  }
+
+  .sponsored-banner-wide .sponsored-row {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .sponsored-banner-wide .sponsored-media {
+    width: min(100%, 340px);
+  }
+
+  .sponsored-banner-wide .sponsored-copy {
+    align-items: center;
+    flex-basis: auto;
   }
 }
 

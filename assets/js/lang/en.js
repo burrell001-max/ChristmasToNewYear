@@ -34,6 +34,7 @@
         'sponsored.boxText': 'Browse holiday deals from our partner.',
         'sponsored.createBoxText': 'Before you go: browse holiday deals from our partner.',
         'sponsored.bannerText': 'Looking for seasonal bargains? Explore holiday deals from our partner.',
+        'sponsored.imageAlt': 'Holiday gifts',
 
         /* Footer */
         'footer.tagline': 'Send joy from Christmas to the New Year 🎄🎆',

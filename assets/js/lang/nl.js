@@ -33,6 +33,7 @@
         'sponsored.boxText': 'Bekijk feestaanbiedingen van onze partner.',
         'sponsored.createBoxText': 'Voordat je gaat: bekijk feestaanbiedingen van onze partner.',
         'sponsored.bannerText': 'Op zoek naar seizoenskortingen? Ontdek feestaanbiedingen van onze partner.',
+        'sponsored.imageAlt': 'Feestcadeaus',
 
         /* Footer */
         'footer.tagline': 'Stuur vreugde van Kerstmis tot Nieuwjaar 🎄🎆',

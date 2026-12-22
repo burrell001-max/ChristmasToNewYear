@@ -31,6 +31,7 @@
         'sponsored.boxText': 'Descubre ofertas navideñas de nuestro socio.',
         'sponsored.createBoxText': 'Antes de irte: descubre ofertas navideñas de nuestro socio.',
         'sponsored.bannerText': '¿Buscas gangas navideñas? Explora las ofertas de temporada de nuestro socio.',
+        'sponsored.imageAlt': 'Regalos navideños',
 
         /* Footer */
         'footer.tagline': 'Envía alegría desde la Navidad hasta el Año Nuevo 🎄🎆',

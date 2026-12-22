@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Holiday gifts illustration">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A81C33"/><stop offset="1" stop-color="#3B0F3A"/></linearGradient></defs>
+<rect width="1200" height="300" fill="url(#bg)"/>
+<circle cx="40" cy="40" r="3" fill="#F7F4EE" opacity="0.7"/><circle cx="180" cy="30" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="520" cy="60" r="3" fill="#F7F4EE" opacity="0.6"/><circle cx="640" cy="30" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="760" cy="90" r="3" fill="#F7F4EE" opacity="0.6"/><circle cx="900" cy="40" r="2" fill="#F7F4EE" opacity="0.6"/><circle cx="1010" cy="70" r="3" fill="#F7F4EE" opacity="0.7"/><circle cx="1130" cy="36" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="480" cy="250" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="700" cy="230" r="3" fill="#F7F4EE" opacity="0.6"/><circle cx="860" cy="262" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="1060" cy="240" r="3" fill="#F7F4EE" opacity="0.6"/><circle cx="1150" cy="200" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="120" cy="270" r="2" fill="#F7F4EE" opacity="0.5"/><circle cx="580" cy="150" r="2" fill="#F7F4EE" opacity="0.4"/>
+<g transform="rotate(-4 117 259)">
+  <rect x="60" y="162.67" width="114" height="96.33" rx="6" fill="#2F7D4F"/>
+  <rect x="106.74" y="162.67" width="20.52" height="96.33" fill="#F2C14E"/>
+  <rect x="54" y="135.5" width="126" height="27.17" rx="6" fill="#2F7D4F"/>
+  <rect x="106.74" y="135.5" width="20.52" height="27.17" fill="#F2C14E"/>
+  <path d="M117 135.5 C 73.68 93.51, 69.12 137.5, 117 135.5 C 164.88 137.5, 160.32 93.51, 117 135.5Z" fill="#F2C14E"/>
+  <circle cx="117" cy="135.5" r="7.98" fill="#F2C14E"/>
+</g><g transform="rotate(2 235.75 259)">
+  <rect x="164.5" y="118.21" width="142.5" height="140.79" rx="6" fill="#F7F4EE"/>
+  <rect x="222.925" y="118.21" width="25.65" height="140.79" fill="#2F7D4F"/>
+  <rect x="158.5" y="78.5" width="154.5" height="39.71" rx="6" fill="#E9E3D5"/>
+  <rect x="222.925" y="78.5" width="25.65" height="39.71" fill="#2F7D4F"/>
+  <path d="M235.75 78.5 C 181.6 17.13, 175.9 80.5, 235.75 78.5 C 295.6 80.5, 289.9 17.13, 235.75 78.5Z" fill="#2F7D4F"/>
+  <circle cx="235.75" cy="78.5" r="9.975" fill="#2F7D4F"/>
+</g><g transform="rotate(5 349.75 259)">
+  <rect x="297.5" y="177.49" width="104.5" height="81.51" rx="6" fill="#2A4B9B"/>
+  <rect x="340.345" y="177.49" width="18.81" height="81.51" fill="#F2C14E"/>
+  <rect x="291.5" y="154.5" width="116.5" height="22.99" rx="6" fill="#2A4B9B"/>
+  <rect x="340.345" y="154.5" width="18.81" height="22.99" fill="#F2C14E"/>
+  <path d="M349.75 154.5 C 310.04 118.97, 305.86 156.5, 349.75 154.5 C 393.64 156.5, 389.46 118.97, 349.75 154.5Z" fill="#F2C14E"/>
+  <circle cx="349.75" cy="154.5" r="7.315" fill="#F2C14E"/>
+</g><polygon points="117,72.8 121,82.5 131.5,83.3 123.5,90.1 125.9,100.3 117,94.8 108.1,100.3 110.5,90.1 102.5,83.3 113,82.5" fill="#F2C14E"/><polygon points="373.5,95.6 376.5,102.8 384.3,103.5 378.4,108.6 380.2,116.2 373.5,112.1 366.8,116.2 368.6,108.6 362.7,103.5 370.5,102.8" fill="#F7F4EE"/><polygon points="240.5,36.7 243,42.7 249.5,43.3 244.6,47.5 246.1,53.9 240.5,50.5 234.9,53.9 236.4,47.5 231.5,43.3 238,42.7" fill="#F2C14E"/>
+</svg>

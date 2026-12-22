@@ -29,7 +29,7 @@ const grids = new Set();
 pages.forEach((rel) => {
     const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     let m;
-    const re = /data-i18n(?:-placeholder|-aria|-title)?="([^"]+)"/g;
+    const re = /data-i18n(?:-placeholder|-aria|-title|-alt)?="([^"]+)"/g;
     while ((m = re.exec(html)) !== null) {
         usedKeys.add(m[1]);
     }

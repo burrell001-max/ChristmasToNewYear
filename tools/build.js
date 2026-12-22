@@ -77,14 +77,52 @@ function asset(rel) {
 /* ---------------------------------------------------------------------- */
 
 const SPONSORED_LABEL = 'Sponsored';
-const SPONSORED_REL = 'sponsored nofollow noopener';
+const SPONSORED_REL = 'sponsored noopener noreferrer';
+const SPONSORED_IMG_WIDE = 'assets/img/sponsored-banner-wide.svg';
+const SPONSORED_IMG_SQUARE = 'assets/img/sponsored-square.svg';
 
-/** Plain sponsored link: new tab, rel="sponsored nofollow noopener", label text. */
+/** Partner URL, or empty when every sponsored placement is switched off. */
+function sponsoredHref() {
+    return SITE.partnerEnabled && SITE.partnerUrl ? SITE.partnerUrl : '';
+}
+
+/** Plain sponsored link: new tab, rel="sponsored noopener noreferrer", label text. */
 function sponsoredLink(label, cls = '', i18nKey = '') {
-    if (!SITE.partnerEnabled || !SITE.partnerUrl) {
+    const url = sponsoredHref();
+    if (url === '') {
         return '';
     }
-    return `<a${cls ? ' class="' + esc(cls) + '"' : ''}${i18nKey ? ` data-i18n="${esc(i18nKey)}"` : ''} href="${esc(SITE.partnerUrl)}" target="_blank" rel="${SPONSORED_REL}">${esc(label)}</a>`;
+    return `<a${cls ? ' class="' + esc(cls) + '"' : ''}${i18nKey ? ` data-i18n="${esc(i18nKey)}"` : ''} href="${esc(url)}" target="_blank" rel="${SPONSORED_REL}">${esc(label)}</a>`;
+}
+
+/** Image wrapped in the same sponsored partner link as the button. */
+function sponsoredMedia(rel, cls, width, height) {
+    const url = sponsoredHref();
+    if (url === '') {
+        return '';
+    }
+    return `<a class="sponsored-media${cls ? ' ' + cls : ''}" href="${esc(url)}" target="_blank" rel="${SPONSORED_REL}">` +
+        `<img src="${esc(asset(rel))}" alt="Holiday gifts" data-i18n-alt="sponsored.imageAlt" width="${width}" height="${height}" loading="lazy" decoding="async">` +
+        '</a>';
+}
+
+/** Compact square placement: 96px thumbnail next to the text and button. */
+function sponsoredSquareBox(extraClass = '', text = 'Browse holiday deals from our partner.', i18nKey = 'sponsored.boxText') {
+    const link = sponsoredLink('View offer', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
+    const media = sponsoredMedia(SPONSORED_IMG_SQUARE, 'sponsored-thumb-link', 96, 96);
+    if (link === '' || media === '') {
+        return '';
+    }
+    return `<aside class="sponsored-box sponsored-compact${extraClass ? ' ' + extraClass : ''}" aria-label="Sponsored offer" data-i18n-aria="sponsored.ariaOffer">
+      ${sponsoredTag()}
+      <div class="sponsored-row">
+        ${media}
+        <div class="sponsored-copy">
+          <p data-i18n="${esc(i18nKey)}">${esc(text)}</p>
+          ${link}
+        </div>
+      </div>
+    </aside>`;
 }
 
 function sponsoredTag(text = null) {
@@ -121,15 +159,21 @@ function sponsoredBoxHtml(extraClass = '', text = 'Browse holiday deals from our
  */
 function midPageSponsored() {
     const link = sponsoredLink('View offer', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
-    if (link === '') {
+    const media = sponsoredMedia(SPONSORED_IMG_WIDE, 'sponsored-wide-link', 1200, 300);
+    if (link === '' || media === '') {
         return '';
     }
     return `<section class="section-tight" aria-label="Sponsored offer" data-i18n-aria="sponsored.ariaOffer">
   <div class="container">
-    <div class="sponsored-box sponsored-banner">
+    <div class="sponsored-box sponsored-banner sponsored-banner-wide">
       ${sponsoredTag()}
-      <p data-i18n="sponsored.bannerText">Looking for seasonal bargains? Explore holiday deals from our partner.</p>
-      ${link}
+      <div class="sponsored-row">
+        ${media}
+        <div class="sponsored-copy">
+          <p data-i18n="sponsored.bannerText">Looking for seasonal bargains? Explore holiday deals from our partner.</p>
+          ${link}
+        </div>
+      </div>
     </div>
   </div>
 </section>`;
@@ -330,7 +374,7 @@ function headerHtml(opts) {
 </header>`;
 }
 
-function footerHtml(extraScripts = '') {
+function footerHtml(extraScripts = '', pageOpts = {}) {
     const footerPartner = sponsoredInline('Special Offers', 'partner-text-link');
     const offers = footerPartner !== ''
         ? `
@@ -345,9 +389,16 @@ function footerHtml(extraScripts = '') {
     // Footer sponsor line on every page. This placement is written as plain
     // HTML, so it also shows if JavaScript is off. On card pages the game CSS
     // hides the whole sponsored footer line while the gift gate covers the page.
-    const footerSponsorLine = sponsoredInline('Special Offers', 'partner-inline-link');
+    const cardSponsorBox = pageOpts.cardPage
+        ? sponsoredSquareBox('footer-sponsor sponsored-card-box', 'Browse holiday deals from our partner.', 'sponsored.boxText')
+        : '';
+    const footerSponsorLine = cardSponsorBox !== ''
+        ? cardSponsorBox
+        : sponsoredInline('Special Offers', 'partner-inline-link');
     const footerSponsor = footerSponsorLine !== ''
-        ? `\n      <p class="footer-sponsor">${footerSponsorLine}</p>`
+        ? (cardSponsorBox !== ''
+            ? `\n      ${cardSponsorBox}`
+            : `\n      <p class="footer-sponsor">${footerSponsorLine}</p>`)
         : '';
     // Only English loads with the page. i18n.js loads the selected language
     // file when it is needed (on first visit or when the visitor switches).
@@ -481,7 +532,7 @@ ${headerHtml({ activeNav: opts.activeNav, minimal: opts.minimalHeader, theme })}
 
 <main id="main">
 ${opts.content}
-${footerHtml(opts.extraScripts)}`;
+${footerHtml(opts.extraScripts, { cardPage: opts.bodyClass === 'page-card' })}`;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -656,7 +707,7 @@ function pickCardHtml(tpl, checked) {
 
 function createPage() {
     const pickers = TEMPLATES.map((tpl) => pickCardHtml(tpl, tpl.slug === 'santa-letter')).join('\n');
-    const sponsorBox = sponsoredBoxHtml('', 'Before you go: browse holiday deals from our partner.', 'sponsored.createBoxText');
+    const sponsorBox = sponsoredSquareBox('', 'Before you go: browse holiday deals from our partner.', 'sponsored.createBoxText');
 
     const content = `
 <section class="section page-head">
