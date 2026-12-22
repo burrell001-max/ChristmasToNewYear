@@ -206,6 +206,9 @@ body {
     radial-gradient(900px 640px at 92% 4%, var(--bg-3), transparent 58%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
+  /* Long words in headings (for example "ChristmasToNewYear" or German
+     compounds) can break onto a new line on small screens. */
+  overflow-wrap: break-word;
 }
 
 main {
