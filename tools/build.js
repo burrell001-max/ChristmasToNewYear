@@ -429,6 +429,18 @@ ${canonical ? `<meta property="og:url" content="${esc(canonical)}">\n` : ''}<met
 <meta name="twitter:description" content="${esc(opts.description)}">
 <meta name="twitter:image" content="${esc(ogImage)}">
 <meta name="theme-color" content="${theme === 'christmas' ? '#0d2818' : '#070b1f'}">
+<script>
+/* If a non-English language is saved, hide the English page until the language file loads. */
+(function () {
+  try {
+    var lang = window.localStorage.getItem('ctny_lang');
+    if (lang && lang !== 'en') {
+      document.documentElement.classList.add('i18n-pending');
+      document.documentElement.setAttribute('lang', lang);
+    }
+  } catch (err) { /* storage blocked */ }
+})();
+</script>
 <link rel="icon" href="${esc(asset('assets/favicon.svg'))}" type="image/svg+xml">
 <link rel="stylesheet" href="${esc(asset('assets/css/style.css'))}">
 ${jsonld(opts.schema)}

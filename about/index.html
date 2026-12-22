@@ -21,8 +21,20 @@
 <meta name="twitter:description" content="Learn how ChristmasToNewYear helps you send free animated Christmas and New Year greeting cards with one private link. No sign-up, no apps, no clutter. 🎄🎆">
 <meta name="twitter:image" content="https://burrell001-max.github.io/ChristmasToNewYear/assets/img/og-default.png">
 <meta name="theme-color" content="#0d2818">
+<script>
+/* If a non-English language is saved, hide the English page until the language file loads. */
+(function () {
+  try {
+    var lang = window.localStorage.getItem('ctny_lang');
+    if (lang && lang !== 'en') {
+      document.documentElement.classList.add('i18n-pending');
+      document.documentElement.setAttribute('lang', lang);
+    }
+  } catch (err) { /* storage blocked */ }
+})();
+</script>
 <link rel="icon" href="/ChristmasToNewYear/assets/favicon.svg?v=93c53005aa" type="image/svg+xml">
-<link rel="stylesheet" href="/ChristmasToNewYear/assets/css/style.css?v=032f70329c">
+<link rel="stylesheet" href="/ChristmasToNewYear/assets/css/style.css?v=2faf23a0e4">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://burrell001-max.github.io/ChristmasToNewYear/"},{"@type":"ListItem","position":2,"name":"About","item":"https://burrell001-max.github.io/ChristmasToNewYear/about/"}]}</script>
 </head>
 <body data-theme="christmas">
@@ -134,7 +146,7 @@
 
 <script src="/ChristmasToNewYear/assets/js/data.js?v=d007a226af" defer></script>
 <script src="/ChristmasToNewYear/assets/js/lang/en.js?v=b73457e278" defer></script>
-<script src="/ChristmasToNewYear/assets/js/i18n.js?v=89d0d0888c" defer></script>
+<script src="/ChristmasToNewYear/assets/js/i18n.js?v=56b334d5c8" defer></script>
 <script src="/ChristmasToNewYear/assets/js/main.js?v=902967f419" defer></script>
 </body>
 </html>

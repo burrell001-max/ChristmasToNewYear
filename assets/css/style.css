@@ -186,6 +186,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Set by an inline script in the head while a saved language file loads. */
+html.i18n-pending body {
+  visibility: hidden;
+}
+
 body {
   margin: 0;
   min-height: 100vh;

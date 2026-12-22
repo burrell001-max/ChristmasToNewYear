@@ -21,8 +21,20 @@
 <meta name="twitter:description" content="Send free New Year greeting cards for 2027 online. Choose a navy-and-gold template with fireworks, add your wishes and share one link in a minute. 🎆🥂">
 <meta name="twitter:image" content="https://burrell001-max.github.io/ChristmasToNewYear/assets/img/og-new-year.png">
 <meta name="theme-color" content="#0d2818">
+<script>
+/* If a non-English language is saved, hide the English page until the language file loads. */
+(function () {
+  try {
+    var lang = window.localStorage.getItem('ctny_lang');
+    if (lang && lang !== 'en') {
+      document.documentElement.classList.add('i18n-pending');
+      document.documentElement.setAttribute('lang', lang);
+    }
+  } catch (err) { /* storage blocked */ }
+})();
+</script>
 <link rel="icon" href="/ChristmasToNewYear/assets/favicon.svg?v=93c53005aa" type="image/svg+xml">
-<link rel="stylesheet" href="/ChristmasToNewYear/assets/css/style.css?v=032f70329c">
+<link rel="stylesheet" href="/ChristmasToNewYear/assets/css/style.css?v=2faf23a0e4">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://burrell001-max.github.io/ChristmasToNewYear/"},{"@type":"ListItem","position":2,"name":"New Year Greeting Cards","item":"https://burrell001-max.github.io/ChristmasToNewYear/new-year-greeting-cards/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are the New Year greeting cards free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every New Year e-card on ChristmasToNewYear is free to create and free to send. There is no sign-up, no app and no payment."}},{"@type":"Question","name":"Can I send a Happy New Year 2027 card before midnight?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can create and share your 2027 card at any time. The card shows a live countdown to midnight on January 1, 2027, and on New Year's Day it switches to \"Happy New Year!\" so it works before, during and after the celebration."}},{"@type":"Question","name":"What do the New Year cards look like?","acceptedAnswer":{"@type":"Answer","text":"New Year cards use midnight navy, champagne gold, silver and a hot pink accent, with fireworks on the screen. There are four designs: Midnight Countdown, Champagne Toast, Firework Finale and Neon Midnight. The combined Christmas to New Year template adds snow as well."}},{"@type":"Question","name":"How long does a New Year card link stay live?","acceptedAnswer":{"@type":"Answer","text":"Each card stays live for 45 days after you create it. The expiry date is stored inside the link and the card page checks it in your browser, so a card made on December 31 stays open through January and well into February. Friends who are slow to check messages will still see it."}},{"@type":"Question","name":"Can I include my New Year resolutions or a personal message?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add up to 600 characters of your own text, including line breaks and emoji. If you want inspiration, our New Year wishes page has 42 original messages for 2027 and the \"Use this message\" button loads any of them straight into the card maker."}},{"@type":"Question","name":"Who can open my card?","acceptedAnswer":{"@type":"Answer","text":"Anyone with the link. The whole card travels inside the link itself, so nothing is stored on a server and the card is not listed anywhere. The card page is marked noindex for search engines. There is no password, so send the link only to the people the card is meant for."}},{"@type":"Question","name":"Will the card stop working after New Year's Day?","acceptedAnswer":{"@type":"Answer","text":"No. The link keeps working for the full 45 days. After New Year's Day the card keeps its greeting and simply shows the countdown to the next New Year."}}]}</script>
 </head>
@@ -186,7 +198,7 @@
 
 <script src="/ChristmasToNewYear/assets/js/data.js?v=d007a226af" defer></script>
 <script src="/ChristmasToNewYear/assets/js/lang/en.js?v=b73457e278" defer></script>
-<script src="/ChristmasToNewYear/assets/js/i18n.js?v=89d0d0888c" defer></script>
+<script src="/ChristmasToNewYear/assets/js/i18n.js?v=56b334d5c8" defer></script>
 <script src="/ChristmasToNewYear/assets/js/main.js?v=902967f419" defer></script>
 </body>
 </html>

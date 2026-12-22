@@ -44,6 +44,20 @@
         return has(window.CTNY_LANG || {}, code);
     }
 
+    /* The head script adds html.i18n-pending when a non-English language is
+     * saved, so the English HTML is not shown while its language file loads.
+     * On failure the page falls back to English and becomes visible. */
+    function endPending(ok) {
+        var root = document.documentElement;
+        if (!root.classList.contains('i18n-pending')) {
+            return;
+        }
+        root.classList.remove('i18n-pending');
+        if (!ok) {
+            root.setAttribute('lang', DEFAULT_LANG);
+        }
+    }
+
     /** Load assets/js/lang/<code>.js once and call back when it is ready. */
     function loadLanguage(code, callback) {
         if (code === DEFAULT_LANG || registered(code)) {
@@ -276,6 +290,7 @@
             evt.initCustomEvent('ctny:langchange', false, false, { lang: lang });
         }
         window.dispatchEvent(evt);
+        endPending(true);
     }
 
     function setLang(lang) {
@@ -313,9 +328,11 @@
         if (registered(current)) {
             applyLang(current);
         } else {
-            loadLanguage(current, function () {
-                if (registered(current)) {
+            loadLanguage(current, function (ok) {
+                if (ok && registered(current)) {
                     applyLang(current);
+                } else {
+                    endPending(false);
                 }
             });
         }
@@ -339,8 +356,12 @@
     current = saved;
 
     // Start loading the saved language file right away, before DOMContentLoaded.
+    // If it is still not applied after 3 seconds, show the English fallback.
     if (current !== DEFAULT_LANG) {
         loadLanguage(current, null);
+        window.setTimeout(function () {
+            endPending(false);
+        }, 3000);
     }
 
     if (document.readyState === 'loading') {
