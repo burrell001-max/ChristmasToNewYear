@@ -869,7 +869,7 @@
         var url = data.SITE.partnerUrl;
         var aside = document.createElement('aside');
         aside.className = 'sponsored-box sponsored-compact sponsored-share-box';
-        aside.setAttribute('aria-label', t('sponsored.ariaOffer', null, 'Sponsored offer'));
+        aside.setAttribute('aria-label', t('sponsored.ariaOffer', null, 'Sponsored free gift offer'));
 
         var tag = document.createElement('span');
         tag.className = 'sponsored-tag';
@@ -887,7 +887,7 @@
         media.rel = 'sponsored noopener noreferrer';
         var img = document.createElement('img');
         img.src = BASE + 'assets/img/sponsored-square.svg';
-        img.alt = t('sponsored.imageAlt', null, 'Holiday gifts');
+        img.alt = t('sponsored.imageAlt', null, 'Free gift');
         img.setAttribute('data-i18n-alt', 'sponsored.imageAlt');
         img.width = 96;
         img.height = 96;
@@ -900,7 +900,7 @@
         copy.className = 'sponsored-copy';
         var text = document.createElement('p');
         text.setAttribute('data-i18n', 'sponsored.boxText');
-        text.textContent = t('sponsored.boxText', null, 'Browse holiday deals from our partner.');
+        text.textContent = t('sponsored.boxText', null, '🎁 Free gift - open here');
         copy.appendChild(text);
         var btn = document.createElement('a');
         btn.className = 'btn btn-gold btn-sm';
@@ -908,7 +908,7 @@
         btn.target = '_blank';
         btn.rel = 'sponsored noopener noreferrer';
         btn.setAttribute('data-i18n', 'sponsored.viewOffer');
-        btn.textContent = t('sponsored.viewOffer', null, 'View offer');
+        btn.textContent = t('sponsored.viewOffer', null, 'Open here');
         copy.appendChild(btn);
         row.appendChild(copy);
         aside.appendChild(row);

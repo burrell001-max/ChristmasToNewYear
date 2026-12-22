@@ -24,16 +24,16 @@
 
         /* Sponsored */
         'sponsored.label': 'Gesponsord',
-        'sponsored.offers': 'Speciale aanbiedingen',
-        'sponsored.footerAria': 'Gesponsord',
-        'sponsored.offersHeading': 'Aanbiedingen',
+        'sponsored.offers': '🎁 Gratis cadeau',
+        'sponsored.footerAria': 'Gesponsord gratis cadeau',
+        'sponsored.offersHeading': 'Gratis cadeau',
         'sponsored.disclosure': 'Sommige links op deze site zijn gesponsord. We kunnen een commissie verdienen, zonder extra kosten voor jou.',
-        'sponsored.ariaOffer': 'Gesponsord aanbod',
-        'sponsored.viewOffer': 'Bekijk aanbieding',
-        'sponsored.boxText': 'Bekijk feestaanbiedingen van onze partner.',
-        'sponsored.createBoxText': 'Voordat je gaat: bekijk feestaanbiedingen van onze partner.',
-        'sponsored.bannerText': 'Op zoek naar seizoenskortingen? Ontdek feestaanbiedingen van onze partner.',
-        'sponsored.imageAlt': 'Feestcadeaus',
+        'sponsored.ariaOffer': 'Gesponsord gratis cadeau',
+        'sponsored.viewOffer': 'Open hier',
+        'sponsored.boxText': '🎁 Gratis cadeau - open hier',
+        'sponsored.createBoxText': '🎁 Gratis cadeau - open hier',
+        'sponsored.bannerText': '🎁 Gratis cadeau - open hier',
+        'sponsored.imageAlt': 'Gratis cadeau',
 
         /* Footer */
         'footer.tagline': 'Stuur vreugde van Kerstmis tot Nieuwjaar 🎄🎆',

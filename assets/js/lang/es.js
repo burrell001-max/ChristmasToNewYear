@@ -22,16 +22,16 @@
 
         /* Sponsored */
         'sponsored.label': 'Patrocinado',
-        'sponsored.offers': 'Ofertas especiales',
-        'sponsored.footerAria': 'Patrocinado',
-        'sponsored.offersHeading': 'Ofertas',
+        'sponsored.offers': '🎁 Regalo gratis',
+        'sponsored.footerAria': 'Regalo gratis patrocinado',
+        'sponsored.offersHeading': 'Regalo gratis',
         'sponsored.disclosure': 'Algunos enlaces de este sitio son patrocinados. Podemos ganar una comisión sin coste extra para ti.',
-        'sponsored.ariaOffer': 'Oferta patrocinada',
-        'sponsored.viewOffer': 'Ver oferta',
-        'sponsored.boxText': 'Descubre ofertas navideñas de nuestro socio.',
-        'sponsored.createBoxText': 'Antes de irte: descubre ofertas navideñas de nuestro socio.',
-        'sponsored.bannerText': '¿Buscas gangas navideñas? Explora las ofertas de temporada de nuestro socio.',
-        'sponsored.imageAlt': 'Regalos navideños',
+        'sponsored.ariaOffer': 'Oferta de regalo gratis patrocinada',
+        'sponsored.viewOffer': 'Ábrelo aquí',
+        'sponsored.boxText': '🎁 Regalo gratis - ábrelo aquí',
+        'sponsored.createBoxText': '🎁 Regalo gratis - ábrelo aquí',
+        'sponsored.bannerText': '🎁 Regalo gratis - ábrelo aquí',
+        'sponsored.imageAlt': 'Regalo gratis',
 
         /* Footer */
         'footer.tagline': 'Envía alegría desde la Navidad hasta el Año Nuevo 🎄🎆',

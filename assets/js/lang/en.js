@@ -25,16 +25,16 @@
 
         /* Sponsored */
         'sponsored.label': 'Sponsored',
-        'sponsored.offers': 'Special Offers',
-        'sponsored.footerAria': 'Sponsored',
-        'sponsored.offersHeading': 'Offers',
+        'sponsored.offers': '🎁 Free gift',
+        'sponsored.footerAria': 'Sponsored free gift',
+        'sponsored.offersHeading': 'Free gift',
         'sponsored.disclosure': 'Some links on this site are sponsored. We may earn a commission at no extra cost to you.',
-        'sponsored.ariaOffer': 'Sponsored offer',
-        'sponsored.viewOffer': 'View offer',
-        'sponsored.boxText': 'Browse holiday deals from our partner.',
-        'sponsored.createBoxText': 'Before you go: browse holiday deals from our partner.',
-        'sponsored.bannerText': 'Looking for seasonal bargains? Explore holiday deals from our partner.',
-        'sponsored.imageAlt': 'Holiday gifts',
+        'sponsored.ariaOffer': 'Sponsored free gift offer',
+        'sponsored.viewOffer': 'Open here',
+        'sponsored.boxText': '🎁 Free gift - open here',
+        'sponsored.createBoxText': '🎁 Free gift - open here',
+        'sponsored.bannerText': '🎁 Free gift - open here',
+        'sponsored.imageAlt': 'Free gift',
 
         /* Footer */
         'footer.tagline': 'Send joy from Christmas to the New Year 🎄🎆',

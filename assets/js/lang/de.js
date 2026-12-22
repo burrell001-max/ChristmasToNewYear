@@ -22,16 +22,16 @@
 
         /* Sponsored */
         'sponsored.label': 'Gesponsert',
-        'sponsored.offers': 'Sonderangebote',
-        'sponsored.footerAria': 'Gesponserte Inhalte',
-        'sponsored.offersHeading': 'Angebote',
+        'sponsored.offers': '🎁 Gratisgeschenk',
+        'sponsored.footerAria': 'Gesponsertes Gratisgeschenk',
+        'sponsored.offersHeading': 'Gratisgeschenk',
         'sponsored.disclosure': 'Einige Links auf dieser Seite sind gesponsert. Wir erhalten möglicherweise eine Provision, ohne dass für dich zusätzliche Kosten entstehen.',
-        'sponsored.ariaOffer': 'Gesponsertes Angebot',
-        'sponsored.viewOffer': 'Angebot ansehen',
-        'sponsored.boxText': 'Entdecke Weihnachtsangebote von unserem Partner.',
-        'sponsored.createBoxText': 'Bevor du gehst: Entdecke Weihnachtsangebote von unserem Partner.',
-        'sponsored.bannerText': 'Auf der Suche nach saisonalen Schnäppchen? Entdecke Angebote von unserem Partner.',
-        'sponsored.imageAlt': 'Festtagsgeschenke',
+        'sponsored.ariaOffer': 'Gesponsertes Gratisgeschenk',
+        'sponsored.viewOffer': 'Hier öffnen',
+        'sponsored.boxText': '🎁 Gratisgeschenk - hier öffnen',
+        'sponsored.createBoxText': '🎁 Gratisgeschenk - hier öffnen',
+        'sponsored.bannerText': '🎁 Gratisgeschenk - hier öffnen',
+        'sponsored.imageAlt': 'Gratisgeschenk',
 
         /* Footer */
         'footer.tagline': 'Freude von Weihnachten bis ins neue Jahr schicken 🎄🎆',

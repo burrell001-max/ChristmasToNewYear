@@ -22,16 +22,16 @@
 
         /* Sponsored */
         'sponsored.label': 'Patrocinado',
-        'sponsored.offers': 'Ofertas especiais',
-        'sponsored.footerAria': 'Patrocinado',
-        'sponsored.offersHeading': 'Ofertas',
+        'sponsored.offers': '🎁 Presente grátis',
+        'sponsored.footerAria': 'Presente grátis patrocinado',
+        'sponsored.offersHeading': 'Presente grátis',
         'sponsored.disclosure': 'Alguns links deste site são patrocinados. Podemos receber uma comissão sem custo adicional para você.',
-        'sponsored.ariaOffer': 'Oferta patrocinada',
-        'sponsored.viewOffer': 'Ver oferta',
-        'sponsored.boxText': 'Confira as ofertas de feriado do nosso parceiro.',
-        'sponsored.createBoxText': 'Antes de ir: confira as ofertas de feriado do nosso parceiro.',
-        'sponsored.bannerText': 'Procurando promoções da temporada? Explore as ofertas de feriado do nosso parceiro.',
-        'sponsored.imageAlt': 'Presentes de feriado',
+        'sponsored.ariaOffer': 'Oferta de presente grátis patrocinada',
+        'sponsored.viewOffer': 'Abrir aqui',
+        'sponsored.boxText': '🎁 Presente grátis - abra aqui',
+        'sponsored.createBoxText': '🎁 Presente grátis - abra aqui',
+        'sponsored.bannerText': '🎁 Presente grátis - abra aqui',
+        'sponsored.imageAlt': 'Presente grátis',
 
         /* Footer */
         'footer.tagline': 'Envie alegria do Natal ao Ano Novo 🎄🎆',

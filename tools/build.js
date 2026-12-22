@@ -102,18 +102,18 @@ function sponsoredMedia(rel, cls, width, height) {
         return '';
     }
     return `<a class="sponsored-media${cls ? ' ' + cls : ''}" href="${esc(url)}" target="_blank" rel="${SPONSORED_REL}">` +
-        `<img src="${esc(asset(rel))}" alt="Holiday gifts" data-i18n-alt="sponsored.imageAlt" width="${width}" height="${height}" loading="lazy" decoding="async">` +
+        `<img src="${esc(asset(rel))}" alt="Free gift" data-i18n-alt="sponsored.imageAlt" width="${width}" height="${height}" loading="lazy" decoding="async">` +
         '</a>';
 }
 
 /** Compact square placement: 96px thumbnail next to the text and button. */
-function sponsoredSquareBox(extraClass = '', text = 'Browse holiday deals from our partner.', i18nKey = 'sponsored.boxText') {
-    const link = sponsoredLink('View offer', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
+function sponsoredSquareBox(extraClass = '', text = '🎁 Free gift - open here', i18nKey = 'sponsored.boxText') {
+    const link = sponsoredLink('Open here', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
     const media = sponsoredMedia(SPONSORED_IMG_SQUARE, 'sponsored-thumb-link', 96, 96);
     if (link === '' || media === '') {
         return '';
     }
-    return `<aside class="sponsored-box sponsored-compact${extraClass ? ' ' + extraClass : ''}" aria-label="Sponsored offer" data-i18n-aria="sponsored.ariaOffer">
+    return `<aside class="sponsored-box sponsored-compact${extraClass ? ' ' + extraClass : ''}" aria-label="Sponsored free gift offer" data-i18n-aria="sponsored.ariaOffer">
       ${sponsoredTag()}
       <div class="sponsored-row">
         ${media}
@@ -141,12 +141,12 @@ function sponsoredInline(label, cls, i18nKey = 'sponsored.offers') {
  * Boxed placement for content pages. The label sits next to the link, and the
  * whole unit is hidden when the partner link is switched off.
  */
-function sponsoredBoxHtml(extraClass = '', text = 'Browse holiday deals from our partner.', i18nKey = 'sponsored.boxText') {
-    const link = sponsoredLink('View offer', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
+function sponsoredBoxHtml(extraClass = '', text = '🎁 Free gift - open here', i18nKey = 'sponsored.boxText') {
+    const link = sponsoredLink('Open here', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
     if (link === '') {
         return '';
     }
-    return `<aside class="sponsored-box${extraClass ? ' ' + extraClass : ''}" aria-label="Sponsored offer" data-i18n-aria="sponsored.ariaOffer">
+    return `<aside class="sponsored-box${extraClass ? ' ' + extraClass : ''}" aria-label="Sponsored free gift offer" data-i18n-aria="sponsored.ariaOffer">
       ${sponsoredTag()}
       <p data-i18n="${esc(i18nKey)}">${esc(text)}</p>
       ${link}
@@ -158,19 +158,19 @@ function sponsoredBoxHtml(extraClass = '', text = 'Browse holiday deals from our
  * is clearly separate from the page's own calls to action.
  */
 function midPageSponsored() {
-    const link = sponsoredLink('View offer', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
+    const link = sponsoredLink('Open here', 'btn btn-gold btn-sm', 'sponsored.viewOffer');
     const media = sponsoredMedia(SPONSORED_IMG_WIDE, 'sponsored-wide-link', 1200, 300);
     if (link === '' || media === '') {
         return '';
     }
-    return `<section class="section-tight" aria-label="Sponsored offer" data-i18n-aria="sponsored.ariaOffer">
+    return `<section class="section-tight" aria-label="Sponsored free gift offer" data-i18n-aria="sponsored.ariaOffer">
   <div class="container">
     <div class="sponsored-box sponsored-banner sponsored-banner-wide">
       ${sponsoredTag()}
       <div class="sponsored-row">
         ${media}
         <div class="sponsored-copy">
-          <p data-i18n="sponsored.bannerText">Looking for seasonal bargains? Explore holiday deals from our partner.</p>
+          <p data-i18n="sponsored.bannerText">🎁 Free gift - open here</p>
           ${link}
         </div>
       </div>
@@ -354,7 +354,7 @@ function headerHtml(opts) {
             ['contact', 'Contact', 'contact', 'nav.contact']
         ].map(([p, label, key, i18nKey]) => `<a href="${esc(href(p))}" data-i18n="${i18nKey}"${activeNav === key ? ' class="is-active" aria-current="page"' : ''}>${label}</a>`).join('\n        ');
 
-        const partnerNav = sponsoredInline('Special Offers', 'partner-nav-link');
+        const partnerNav = sponsoredInline('🎁 Free gift', 'partner-nav-link');
         const sponsored = partnerNav !== ''
             ? `\n        <span class="nav-sponsored">${partnerNav}</span>`
             : '';
@@ -375,10 +375,10 @@ function headerHtml(opts) {
 }
 
 function footerHtml(extraScripts = '', pageOpts = {}) {
-    const footerPartner = sponsoredInline('Special Offers', 'partner-text-link');
+    const footerPartner = sponsoredInline('🎁 Free gift', 'partner-text-link');
     const offers = footerPartner !== ''
         ? `
-    <nav class="footer-nav" aria-label="Sponsored" data-i18n-aria="sponsored.footerAria">
+    <nav class="footer-nav" aria-label="Sponsored free gift" data-i18n-aria="sponsored.footerAria">
       <p class="footer-heading" data-i18n="sponsored.offersHeading">Offers</p>
       <span class="footer-sponsored">${footerPartner}</span>
     </nav>`
@@ -390,11 +390,11 @@ function footerHtml(extraScripts = '', pageOpts = {}) {
     // HTML, so it also shows if JavaScript is off. On card pages the game CSS
     // hides the whole sponsored footer line while the gift gate covers the page.
     const cardSponsorBox = pageOpts.cardPage
-        ? sponsoredSquareBox('footer-sponsor sponsored-card-box', 'Browse holiday deals from our partner.', 'sponsored.boxText')
+        ? sponsoredSquareBox('footer-sponsor sponsored-card-box', '🎁 Free gift - open here', 'sponsored.boxText')
         : '';
     const footerSponsorLine = cardSponsorBox !== ''
         ? cardSponsorBox
-        : sponsoredInline('Special Offers', 'partner-inline-link');
+        : sponsoredInline('🎁 Free gift', 'partner-inline-link');
     const footerSponsor = footerSponsorLine !== ''
         ? (cardSponsorBox !== ''
             ? `\n      ${cardSponsorBox}`
@@ -707,7 +707,7 @@ function pickCardHtml(tpl, checked) {
 
 function createPage() {
     const pickers = TEMPLATES.map((tpl) => pickCardHtml(tpl, tpl.slug === 'santa-letter')).join('\n');
-    const sponsorBox = sponsoredSquareBox('', 'Before you go: browse holiday deals from our partner.', 'sponsored.createBoxText');
+    const sponsorBox = sponsoredSquareBox('', '🎁 Free gift - open here', 'sponsored.createBoxText');
 
     const content = `
 <section class="section page-head">
@@ -1442,7 +1442,7 @@ ${groupsHtml}
 /* ---------------------------- Card page ------------------------------- */
 
 function notFoundSectionHtml(opts) {
-    const sponsored = opts.partner === false ? '' : sponsoredInline('Special Offers', 'partner-inline-link');
+    const sponsored = opts.partner === false ? '' : sponsoredInline('🎁 Free gift', 'partner-inline-link');
     const sponsoredHtml = sponsored !== '' ? `\n        <span class="nf-sponsored">${sponsored}</span>` : '';
     return `<section class="section not-found-section"${opts.hidden ? ' hidden' : ''}${opts.id ? ` id="${esc(opts.id)}"` : ''}>
   <div class="container center-box not-found">
