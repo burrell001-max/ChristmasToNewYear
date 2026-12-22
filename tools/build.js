@@ -330,7 +330,7 @@ function headerHtml(opts) {
 </header>`;
 }
 
-function footerHtml() {
+function footerHtml(extraScripts = '') {
     const footerPartner = sponsoredInline('Special Offers', 'partner-text-link');
     const offers = footerPartner !== ''
         ? `
@@ -389,7 +389,7 @@ function footerHtml() {
 <script src="${esc(asset('assets/js/data.js'))}" defer></script>
 ${langScripts}
 <script src="${esc(asset('assets/js/i18n.js'))}" defer></script>
-<script src="${esc(asset('assets/js/main.js'))}" defer></script>
+${extraScripts ? extraScripts + '\n' : ''}<script src="${esc(asset('assets/js/main.js'))}" defer></script>
 </body>
 </html>
 `;
@@ -481,7 +481,7 @@ ${headerHtml({ activeNav: opts.activeNav, minimal: opts.minimalHeader, theme })}
 
 <main id="main">
 ${opts.content}
-${footerHtml()}`;
+${footerHtml(opts.extraScripts)}`;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1459,6 +1459,7 @@ function cardPage() {
         bodyClass: 'page-card',
         theme: 'christmas',
         schema: [schemaBreadcrumbs([{ name: 'A holiday card', path: 'card' }])],
+        extraScripts: `<script src="${esc(asset('assets/js/qr.js'))}" defer></script>`,
         content
     });
 }

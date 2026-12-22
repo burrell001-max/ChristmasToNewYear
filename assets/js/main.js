@@ -472,12 +472,126 @@
             if (!btn || !navigator.share) {
                 return;
             }
-            navigator.share({
-                title: btn.getAttribute('data-title') || document.title,
-                text: btn.getAttribute('data-text') || '',
-                url: btn.getAttribute('data-url') || window.location.href
-            }).catch(function () { /* user closed the sheet */ });
+            try {
+                var shared = navigator.share({
+                    title: btn.getAttribute('data-title') || document.title,
+                    text: btn.getAttribute('data-text') || '',
+                    url: btn.getAttribute('data-url') || window.location.href
+                });
+                if (shared && typeof shared.catch === 'function') {
+                    shared.catch(function (err) {
+                        // AbortError means the visitor closed the share sheet. Ignore it.
+                        if (err && err.name === 'AbortError') {
+                            return;
+                        }
+                    });
+                }
+            } catch (err) {
+                // Ignore AbortError and any share error. The other buttons still work.
+            }
         });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Text this card: sms: link. The phone number is never stored.       */
+    /* ------------------------------------------------------------------ */
+
+    /** Keep digits and one leading + only. */
+    function cleanPhone(raw) {
+        var value = String(raw == null ? '' : raw).trim();
+        var plus = value.charAt(0) === '+' ? '+' : '';
+        return plus + value.replace(/[^\d]/g, '');
+    }
+
+    function isIOSDevice() {
+        var ua = navigator.userAgent || '';
+        if (/iPad|iPhone|iPod/i.test(ua)) {
+            return true;
+        }
+        // iPadOS 13 and later report a desktop Mac user agent.
+        return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    }
+
+    function isMobileDevice() {
+        var ua = navigator.userAgent || '';
+        return isIOSDevice() || /Android/i.test(ua) || /Mobi|Mobile/i.test(ua);
+    }
+
+    /** iOS uses sms:NUMBER&body=TEXT. Android and other devices use sms:NUMBER?body=TEXT. */
+    function buildSmsHref(number, message) {
+        var body = encodeURIComponent(message);
+        if (isIOSDevice()) {
+            return 'sms:' + number + '&body=' + body;
+        }
+        return 'sms:' + number + '?body=' + body;
+    }
+
+    function smsCardText(theme, sender, url) {
+        if (theme === 'newyear') {
+            return t('card.sms.newyear', { sender: sender, url: url },
+                '🎄 ' + sender + ' sent you a New Year card: ' + url);
+        }
+        if (theme === 'combined') {
+            return t('card.sms.combined', { sender: sender, url: url },
+                '🎄 ' + sender + ' sent you a Christmas and New Year card: ' + url);
+        }
+        return t('card.sms.christmas', { sender: sender, url: url },
+            '🎄 ' + sender + ' sent you a Christmas card: ' + url);
+    }
+
+    function initSmsShare() {
+        document.addEventListener('click', function (event) {
+            var btn = event.target && event.target.closest ? event.target.closest('[data-sms-text]') : null;
+            if (!btn) {
+                return;
+            }
+            var panel = btn.closest('.share-panel') || document;
+            var field = panel.querySelector('[data-sms-phone]');
+            var number = field ? cleanPhone(field.value) : '';
+            var url = btn.getAttribute('data-sms-url') || window.location.href;
+            var message = smsCardText(btn.getAttribute('data-sms-theme') || 'christmas',
+                btn.getAttribute('data-sms-sender') || '', url);
+            window.location.href = buildSmsHref(number, message);
+        });
+    }
+
+    /** Draw a QR code for the card link on a canvas (desktop fallback). */
+    function drawQr(canvas, text) {
+        if (!canvas || typeof window.qrcode !== 'function') {
+            return false;
+        }
+        var qr;
+        try {
+            qr = window.qrcode(0, 'L');
+            qr.addData(text);
+            qr.make();
+        } catch (err) {
+            return false;
+        }
+        var ctx = canvas.getContext('2d');
+        if (!ctx) {
+            return false;
+        }
+        var count = qr.getModuleCount();
+        var quiet = 4;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var size = 200;
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+        var total = count + quiet * 2;
+        var cell = canvas.width / total;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#000000';
+        for (var r = 0; r < count; r++) {
+            for (var c = 0; c < count; c++) {
+                if (qr.isDark(r, c)) {
+                    ctx.fillRect(Math.floor((c + quiet) * cell), Math.floor((r + quiet) * cell),
+                        Math.ceil(cell), Math.ceil(cell));
+                }
+            }
+        }
+        return true;
     }
 
     /* ------------------------------------------------------------------ */
@@ -783,6 +897,37 @@
         row.appendChild(copyBtn);
         section.appendChild(row);
 
+        var pasteHint = document.createElement('p');
+        pasteHint.className = 'share-paste-hint';
+        pasteHint.textContent = t('card.pasteHint', null, 'Paste it into any text message');
+        section.appendChild(pasteHint);
+
+        var mobile = isMobileDevice();
+
+        if (mobile) {
+            var phoneWrap = document.createElement('div');
+            phoneWrap.className = 'share-phone';
+            var phoneLabel = document.createElement('label');
+            phoneLabel.setAttribute('for', 'sms-phone');
+            phoneLabel.textContent = t('card.phoneLabel', null, "Recipient's phone number (optional)");
+            phoneWrap.appendChild(phoneLabel);
+            var phoneInput = document.createElement('input');
+            phoneInput.type = 'tel';
+            phoneInput.id = 'sms-phone';
+            phoneInput.className = 'share-phone-input';
+            phoneInput.setAttribute('inputmode', 'tel');
+            phoneInput.setAttribute('autocomplete', 'tel');
+            phoneInput.setAttribute('placeholder', '+1 555 123 4567');
+            phoneInput.setAttribute('data-sms-phone', '');
+            phoneWrap.appendChild(phoneInput);
+            var phoneNote = document.createElement('p');
+            phoneNote.className = 'share-note';
+            phoneNote.textContent = t('card.phoneNote', null,
+                'Your number is not saved. It is only used to open your messaging app.');
+            phoneWrap.appendChild(phoneNote);
+            section.appendChild(phoneWrap);
+        }
+
         var shareLabel = document.createElement('p');
         shareLabel.className = 'share-label';
         shareLabel.textContent = t('card.oneTap', null, 'Or send it with one tap:');
@@ -795,6 +940,18 @@
         var encodedText = encodeURIComponent(options.text);
         var encodedSubject = encodeURIComponent(options.title);
         var encodedBody = encodeURIComponent(options.text + '\n\n' + options.url);
+
+        if (mobile) {
+            var textBtn = document.createElement('button');
+            textBtn.type = 'button';
+            textBtn.className = 'share-btn share-btn-text';
+            textBtn.setAttribute('data-sms-text', '');
+            textBtn.setAttribute('data-sms-theme', options.theme || 'christmas');
+            textBtn.setAttribute('data-sms-sender', options.sender || '');
+            textBtn.setAttribute('data-sms-url', options.url);
+            textBtn.textContent = t('card.textCard', null, '💬 Text this card');
+            buttons.appendChild(textBtn);
+        }
 
         if (navigator.share) {
             var nativeBtn = document.createElement('button');
@@ -826,6 +983,51 @@
         addLink('mailto:?subject=' + encodedSubject + '&body=' + encodedBody, t('card.shareEmail', null, '✉️ Email'), false);
 
         section.appendChild(buttons);
+
+        if (options.url.length > 1800) {
+            var longWarn = document.createElement('p');
+            longWarn.className = 'share-warn';
+            longWarn.setAttribute('role', 'status');
+            longWarn.textContent = t('card.longLinkWarn', null,
+                'This link is very long. A shorter message on the card makes a shorter, safer link.');
+            section.appendChild(longWarn);
+        }
+
+        if (!mobile) {
+            var qrWrap = document.createElement('div');
+            qrWrap.className = 'share-qr-box';
+            var qrTitle = document.createElement('p');
+            qrTitle.className = 'share-qr-title';
+            qrTitle.textContent = t('card.sendToPhone', null, '📱 Send to your phone');
+            qrWrap.appendChild(qrTitle);
+            var qrCanvas = document.createElement('canvas');
+            qrCanvas.className = 'share-qr';
+            qrCanvas.setAttribute('role', 'img');
+            qrCanvas.setAttribute('aria-label', t('card.qrHint', null,
+                'Scan this code with your phone camera, then text the card from your phone.'));
+            qrWrap.appendChild(qrCanvas);
+            if (drawQr(qrCanvas, options.url)) {
+                var qrHint = document.createElement('p');
+                qrHint.className = 'share-note';
+                qrHint.textContent = t('card.qrHint', null,
+                    'Scan this code with your phone camera, then text the card from your phone.');
+                qrWrap.appendChild(qrHint);
+            } else {
+                qrWrap.removeChild(qrCanvas);
+                var qrTooLong = document.createElement('p');
+                qrTooLong.className = 'share-note';
+                qrTooLong.textContent = t('card.qrTooLong', null,
+                    'This link is too long for a QR code. Use Copy link and paste it into a text message on your phone.');
+                qrWrap.appendChild(qrTooLong);
+            }
+            section.appendChild(qrWrap);
+        }
+
+        var longTip = document.createElement('p');
+        longTip.className = 'share-tip';
+        longTip.textContent = t('card.longLinkTip', null,
+            'If the link looks cut off, copy the full link and paste it into your messaging app.');
+        section.appendChild(longTip);
 
         var hint = document.createElement('p');
         hint.className = 'share-hint';
@@ -903,6 +1105,8 @@
             url: window.location.href,
             title: greeting + ', ' + card.recipient + '!',
             text: shareText,
+            sender: card.sender,
+            theme: theme,
             justCreated: justCreated,
             hint: cardShareHint(card)
         });
@@ -1331,6 +1535,7 @@
         initCounters();
         initCopy();
         initNativeShare();
+        initSmsShare();
         initContactForm();
         window.addEventListener('ctny:langchange', function () {
             if (lastCard) {

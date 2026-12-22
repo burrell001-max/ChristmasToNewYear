@@ -14,7 +14,8 @@ This is a **static site**: plain HTML, CSS and JavaScript. There is no server co
 | `index.html`, `<page>/index.html` | One static HTML page per route. Each page has its own title, description, canonical URL, Open Graph and Twitter tags, and JSON-LD. |
 | `assets/css/style.css` | The whole design: theme tokens (`[data-theme]`), template tokens (`.tpl-{slug}`), layouts and animations. |
 | `assets/js/data.js` | Single source of truth: `BASE`, `SITE_URL`, `EXPIRY_DAYS`, `SITE` settings, the 9 templates, the 42 Christmas messages, the 42 New Year wishes and the countdown logic. Works in the browser (`window.CTNY`) and in Node. |
-| `assets/js/main.js` | Countdown, snow and firework canvas effects, template picker tabs, card maker, card page, contact form, copy link and native share. |
+| `assets/js/main.js` | Countdown, snow and firework canvas effects, template picker tabs, card maker, card page, contact form, copy link, native share, SMS sharing and QR code drawing. |
+| `assets/js/qr.js` | Small QR code generator (Kazuhiko Arase, MIT licence, licence header kept). It draws the card link as a QR code on the desktop card page. Loaded only on the card page. |
 | `tools/build.js` | Small Node script (no dependencies) that writes the HTML pages, `sitemap.xml`, `robots.txt` and `.nojekyll` from the data in `data.js`. Not needed to host the site. |
 | `404.html` | Not-found page. GitHub Pages serves it for unknown paths. |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without Jekyll. |
@@ -41,6 +42,10 @@ Notes:
 - All user text is written with `textContent`, never `innerHTML`.
 - `EXPIRY_DAYS` (45) lives in `data.js`. Old links are checked against `expiresAt` in the browser and show the friendly "This card has expired or never existed" page. Malformed or unknown payloads show the same page.
 - After creating a card, a share panel at the top of the card page shows the link, **Copy link** (Clipboard API with a fallback), the native share button and WhatsApp, Facebook, X and email buttons. Visitors who open a card in a new tab see the same share buttons below the card.
+- **Text this card** (SMS): on phones, the share panel shows a **💬 Text this card** button and an optional field for the recipient's phone number (`type="tel"`). The button opens the visitor's messaging app with the card link ready to send (`sms:` link with an `&body=` part on iOS and iPadOS, `?body=` on Android and other devices). The phone number is only used to open the messaging app. It is never stored, never sent to a server and never put into the card link.
+- **Desktop QR code**: on computers, the share panel shows **📱 Send to your phone** with the card link as a QR code on a canvas. The visitor scans it with a phone camera and then texts the card from the phone. If the link is too long for a QR code, the panel shows a note that asks the visitor to use **Copy link** instead.
+- **Long link warning**: when the full card link is longer than about 1,800 characters, a gentle warning under the share buttons suggests a shorter message, because a shorter message makes a shorter link.
+- The phone number is not saved in any form, cookie or storage. All SMS sharing works in the browser with a plain `sms:` link.
 - The card page and `404.html` are marked `noindex, follow`. `robots.txt` also keeps crawlers out of `/ChristmasToNewYear/card/`.
 
 ### Countdown
@@ -126,6 +131,7 @@ sitemap.xml, robots.txt        static SEO files
 assets/css/style.css           stylesheet
 assets/js/data.js              data, settings and countdown logic
 assets/js/main.js              page behaviour
+assets/js/qr.js                QR code generator (card page only)
 assets/js/i18n.js              language switcher and translation engine
 assets/js/lang/*.js            dictionaries: en, es, fr, de, pt, it, nl
 assets/favicon.svg             favicon
@@ -141,6 +147,9 @@ tools/check-i18n.js            i18n key and message count checker
 - [ ] Create a card with emoji and a 600-character message. The browser opens `/card/#d=…`, the card shows the text, the theme colours, snow or fireworks, and the share panel at the top.
 - [ ] Open the card link in a fresh tab: the card and the share buttons below it show, and the link contains the whole card (long link note visible).
 - [ ] Copy link copies the link (Clipboard API or fallback); WhatsApp, Facebook, X and email buttons contain the card link.
+- [ ] On a phone: the **💬 Text this card** button opens the messaging app with the card link. An empty phone field opens the app with no recipient. The number is not stored anywhere.
+- [ ] On a computer: the QR code draws for a normal card, and a very long card link shows the "too long for a QR code" note.
+- [ ] A card link over about 1,800 characters shows the long link warning under the share buttons.
 - [ ] An invalid hash (`/card/#d=bad`) shows the "expired or never existed" page. A payload with `expiresAt` in the past shows the same page.
 - [ ] "Use this message" on a message page opens the card maker with the message filled in and the matching tab selected.
 - [ ] Contact form: pressing send opens the email app with the message (or posts to Formspree when `SITE.formspreeEndpoint` is set).

@@ -1587,6 +1587,108 @@ textarea[aria-invalid="true"] {
   color: var(--text);
 }
 
+.share-btn-text,
+.share-panel .share-buttons .share-btn-text {
+  background: linear-gradient(135deg, var(--gold), var(--gold-2));
+  border-color: transparent;
+  color: var(--gold-ink);
+  font-size: 0.95rem;
+  padding: 0.58rem 1.2rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.share-btn-text:hover,
+.share-panel .share-buttons .share-btn-text:hover {
+  background: linear-gradient(135deg, var(--gold), var(--gold-2));
+  border-color: transparent;
+  color: var(--gold-ink);
+}
+
+.share-paste-hint {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.share-phone {
+  max-width: 360px;
+  margin: 0.9rem auto 0;
+  text-align: left;
+}
+
+.share-phone label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.share-phone input {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+}
+
+.share-phone input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.share-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.share-qr-title {
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.share-qr {
+  display: block;
+  width: 200px;
+  height: 200px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.share-warn {
+  margin: 0.75rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(227, 194, 124, 0.55);
+  background: rgba(227, 194, 124, 0.1);
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.share-tip {
+  margin: 0.75rem 0 0;
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.share-panel label,
+.share-panel p,
+.share-panel .share-btn {
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Gift gate (card page, recipient view) ---------- */
 
 .card-stage.gift-locked > :not(.fx-canvas):not(.gift-gate):not(#gift-status) {
