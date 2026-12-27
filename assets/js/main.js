@@ -1121,7 +1121,8 @@
 
         var mobile = isMobileDevice();
 
-        if (mobile) {
+        // Shown on computers too: it opens the messaging app if one is set up.
+        {
             var phoneWrap = document.createElement('div');
             phoneWrap.className = 'share-phone';
             var phoneLabel = document.createElement('label');
@@ -1158,7 +1159,8 @@
         var encodedSubject = encodeURIComponent(options.title);
         var encodedBody = encodeURIComponent(options.text + '\n\n' + options.url);
 
-        if (mobile) {
+        // Shown on computers too: it opens the messaging app if one is set up.
+        {
             var textBtn = document.createElement('button');
             textBtn.type = 'button';
             textBtn.className = 'share-btn share-btn-text';
