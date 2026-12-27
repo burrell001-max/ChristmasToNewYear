@@ -248,6 +248,8 @@
         'contact.submit': 'Nachricht senden 💌',
         'contact.note1': 'Dieses Formular speichert nichts auf dieser Website. Drücke auf Senden, und deine E-Mail-App öffnet sich mit der fertigen Nachricht. Du kannst auch direkt an',
         'contact.note2': 'schreiben.',
+        'contact.noteService1': 'Dieses Formular sendet deine Nachricht über einen Formulardienst. Es speichert nichts auf dieser Website. Drücke auf Senden, um deine Nachricht zu schicken. Du kannst auch direkt an',
+        'contact.noteService2': 'schreiben.',
         'contact.prefer': 'Lieber E-Mail? Schreib an',
 
         /* Christmas landing page */

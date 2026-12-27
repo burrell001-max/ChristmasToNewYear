@@ -248,6 +248,8 @@
         'contact.submit': 'Envoyer le message 💌',
         'contact.note1': "Ce formulaire ne stocke rien sur ce site. Appuyez sur envoyer et votre application e-mail s'ouvre avec votre message prêt à partir. Vous pouvez aussi écrire à",
         'contact.note2': 'directement.',
+        'contact.noteService1': 'Ce formulaire envoie votre message via un service de formulaires. Il ne stocke rien sur ce site. Appuyez sur envoyer pour nous transmettre votre message. Vous pouvez aussi écrire à',
+        'contact.noteService2': 'directement.',
         'contact.prefer': "Vous préférez l'e-mail ? Écrivez à",
 
         /* Christmas landing page */

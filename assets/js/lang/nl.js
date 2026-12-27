@@ -250,6 +250,8 @@
         'contact.submit': 'Bericht versturen 💌',
         'contact.note1': 'Dit formulier slaat niets op deze site op. Druk op verzenden en je e-mailapp opent met je bericht klaar om te versturen. Je kunt ook schrijven naar',
         'contact.note2': 'als je liever direct mailt.',
+        'contact.noteService1': 'Dit formulier stuurt je bericht via een formulierdienst. Het slaat niets op deze site op. Druk op verzenden om je bericht te versturen. Je kunt ook mailen naar',
+        'contact.noteService2': 'als je liever direct mailt.',
         'contact.prefer': 'Liever e-mail? Schrijf naar',
 
         /* Christmas landing page */

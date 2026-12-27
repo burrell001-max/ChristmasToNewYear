@@ -251,6 +251,8 @@
         'contact.submit': 'Send Message 💌',
         'contact.note1': 'This form does not store anything on this site. Press send and your email app opens with your message ready to go. You can also write to',
         'contact.note2': 'directly.',
+        'contact.noteService1': 'This form sends your message to us through a form service. It does not store anything on this site. Press send to send your message. You can also write to',
+        'contact.noteService2': 'directly.',
         'contact.prefer': 'Prefer email? Write to',
 
         /* Christmas landing page */

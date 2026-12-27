@@ -247,6 +247,8 @@
         'contact.submit': 'Enviar mensaje 💌',
         'contact.note1': 'Este formulario no guarda nada en este sitio. Pulsa enviar y tu app de correo se abrirá con el mensaje listo para enviar. También puedes escribir a',
         'contact.note2': 'directamente.',
+        'contact.noteService1': 'Este formulario envía tu mensaje a través de un servicio de formularios. No guarda nada en este sitio. Pulsa enviar para mandar tu mensaje. También puedes escribir a',
+        'contact.noteService2': 'directamente.',
         'contact.prefer': '¿Prefieres el correo? Escribe a',
         /* Christmas landing page */
         'xmas.eyebrow': '🎄 Tarjetas de Navidad',

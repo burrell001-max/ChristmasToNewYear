@@ -1688,7 +1688,7 @@
                 window.fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name: name, email: email, subject: subject, message: message })
+                    body: JSON.stringify({ name: name, email: email, _replyto: email, subject: subject, message: message })
                 }).then(function (response) {
                     if (!response.ok) {
                         throw new Error('Form endpoint error');

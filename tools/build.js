@@ -1059,6 +1059,15 @@ function privacyPage() {
 
 function contactPage() {
     const email = SITE.contactEmail;
+    const endpoint = (SITE.formspreeEndpoint || '').trim();
+    const serviceMode = endpoint !== '';
+    const formAction = serviceMode ? endpoint : 'mailto:' + email;
+    const encType = serviceMode ? '' : ' enctype="text/plain"';
+    const note1Key = serviceMode ? 'contact.noteService1' : 'contact.note1';
+    const note1Text = serviceMode
+        ? 'This form sends your message to us through a form service. It does not store anything on this site. Press send to send your message. You can also write to'
+        : 'This form does not store anything on this site. Press send and your email app opens with your message ready to go. You can also write to';
+    const note2Key = serviceMode ? 'contact.noteService2' : 'contact.note2';
     const content = `
 <section class="section page-head">
   <div class="container center-box">
@@ -1073,7 +1082,7 @@ function contactPage() {
   <div class="container">
     <div class="alert alert-info" id="contact-status" role="status" hidden></div>
 
-    <form class="form-card" id="contact-form" method="post" action="mailto:${esc(email)}" enctype="text/plain" novalidate>
+    <form class="form-card" id="contact-form" method="post" action="${esc(formAction)}"${encType} novalidate>
       <div class="form-grid">
         <div class="form-field">
           <label for="name"><span data-i18n="contact.nameLabel">Your name</span> <span class="req" aria-hidden="true">*</span></label>
@@ -1106,7 +1115,7 @@ function contactPage() {
       <div class="cta-row form-actions">
         <button type="submit" class="btn btn-primary btn-lg" data-i18n="contact.submit">Send Message 💌</button>
       </div>
-      <p class="form-note center-text"><span data-i18n="contact.note1">This form does not store anything on this site. Press send and your email app opens with your message ready to go. You can also write to</span> <a href="mailto:${esc(email)}">${esc(email)}</a> <span data-i18n="contact.note2">directly.</span></p>
+      <p class="form-note center-text"><span data-i18n="${note1Key}">${note1Text}</span> <a href="mailto:${esc(email)}">${esc(email)}</a> <span data-i18n="${note2Key}">directly.</span></p>
     </form>
 
     <p class="form-note center-text"><span data-i18n="contact.prefer">Prefer email? Write to</span> <a href="mailto:${esc(email)}">${esc(email)}</a>.</p>

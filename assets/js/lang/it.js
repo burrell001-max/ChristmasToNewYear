@@ -236,6 +236,8 @@
         'contact.submit': 'Invia messaggio 💌',
         'contact.note1': 'Questo modulo non salva nulla su questo sito. Premi invia e la tua app di posta si aprirà con il messaggio pronto. Puoi anche scrivere a',
         'contact.note2': 'direttamente.',
+        'contact.noteService1': 'Questo modulo invia il tuo messaggio tramite un servizio di moduli. Non salva nulla su questo sito. Premi invia per mandare il tuo messaggio. Puoi anche scrivere a',
+        'contact.noteService2': 'direttamente.',
         'contact.prefer': "Preferisci l'email? Scrivi a",
         'xmas.eyebrow': '🎄 Biglietti di Natale',
         'xmas.title': "Biglietti d'auguri di Natale gratuiti da inviare online",
