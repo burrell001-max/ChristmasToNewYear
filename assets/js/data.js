@@ -39,7 +39,7 @@
 
         // Contact: change this address to the mailbox that should receive
         // messages from the contact page.
-        contactEmail: 'hello@christmastonewyear.com',
+        contactEmail: 'burrell00@gmail.com',
 
         // Optional: paste a Formspree form endpoint (for example
         // 'https://formspree.io/f/xxxxxxxx') to send the contact form by
