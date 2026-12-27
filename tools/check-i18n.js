@@ -98,13 +98,13 @@ LANGS.forEach((code) => {
     const dict = loadLang(code);
     const keys = Object.keys(dict);
     const missing = Object.keys(en).filter((k) => !(k in dict));
-    const msgArray = /^msg\.(christmas|newyear)\.(family|friends|coworkers|religious|funny|short)\.items$/;
+    const msgArray = /^msg\.(christmas|newyear|birthday)\.(family|friends|coworkers|religious|kids|funny|short)\.items$/;
     const extra = keys.filter((k) => !(k in en) && !msgArray.test(k));
     let msgCounts = '';
     let msgFail = 0;
-    ['christmas', 'newyear'].forEach((lib) => {
+    ['christmas', 'newyear', 'birthday'].forEach((lib) => {
         let total = 0;
-        ['family', 'friends', 'coworkers', 'religious', 'funny', 'short'].forEach((group) => {
+        ['family', 'friends', 'coworkers', lib === 'birthday' ? 'kids' : 'religious', 'funny', 'short'].forEach((group) => {
             const key = 'msg.' + lib + '.' + group + '.items';
             const arr = dict[key];
             if (!Array.isArray(arr)) {

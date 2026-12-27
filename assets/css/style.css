@@ -77,6 +77,66 @@
   --stage-2: #070b1f;
 }
 
+[data-theme="birthday"] {
+  --bg: #1d0b36;
+  --bg-2: #3a1260;
+  --bg-3: #12061f;
+  --text: #fff8fc;
+  --muted: #e6d3ee;
+  --primary: #ff4f81;
+  --primary-hover: #ff6f98;
+  --primary-ink: #22030e;
+  --gold: #ffc93c;
+  --gold-2: #ffb000;
+  --gold-ink: #2a1a00;
+  --link: #ffd76a;
+  --surface: rgba(255, 255, 255, 0.07);
+  --surface-strong: rgba(255, 255, 255, 0.13);
+  --border: rgba(255, 201, 60, 0.4);
+  --glow: rgba(255, 79, 129, 0.34);
+}
+
+/* ---------- Birthday template tokens ---------- */
+.tpl-balloon-party {
+  --card-paper: linear-gradient(165deg, #fff5fb, #dff6ff);
+  --card-ink: #3b1457;
+  --card-soft: #6a4a85;
+  --card-accent: #c2185b;
+  --card-border: #ff7aa8;
+  --stage-1: #46207a;
+  --stage-2: #140a2e;
+}
+
+.tpl-birthday-cake {
+  --card-paper: linear-gradient(165deg, #fff6ea, #ffdfe8);
+  --card-ink: #54162f;
+  --card-soft: #874660;
+  --card-accent: #b8245a;
+  --card-border: #f29ab5;
+  --stage-1: #6b1f4d;
+  --stage-2: #220a1c;
+}
+
+.tpl-confetti-burst {
+  --card-paper: linear-gradient(165deg, #2b1466, #0e3b5c);
+  --card-ink: #ffffff;
+  --card-soft: #d3d7ff;
+  --card-accent: #ffd24a;
+  --card-border: #35d0ba;
+  --stage-1: #1b1b5e;
+  --stage-2: #0a0a22;
+}
+
+.tpl-elegant-gold {
+  --card-paper: linear-gradient(165deg, #1d1a14, #070605);
+  --card-ink: #fbf1d0;
+  --card-soft: #cfc09a;
+  --card-accent: #f0d27a;
+  --card-border: #d4af37;
+  --stage-1: #2a2416;
+  --stage-2: #050403;
+}
+
 /* ---------- Template tokens ---------- */
 
 .tpl-santa-letter {
@@ -2490,5 +2550,99 @@ textarea[aria-invalid="true"] {
 
   .fx-canvas {
     display: none;
+  }
+}
+
+/* ---------- Birthday extras ---------- */
+
+.tpl-item[class][data-mode="birthday"] .preview-decor {
+  animation: floaty 3.2s ease-in-out infinite;
+}
+
+.card-age {
+  margin: -0.6rem 0 1.1rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--card-accent);
+}
+
+/* A cake drawn in CSS with three flickering candles. */
+.cake {
+  display: block;
+  position: relative;
+  width: 112px;
+  height: 58px;
+  margin: 40px auto 14px;
+  border-radius: 12px 12px 6px 6px;
+  background: linear-gradient(#fff 0 26%, #ff8fb1 26% 62%, #c9785a 62%);
+}
+
+.cake i {
+  position: absolute;
+  bottom: 100%;
+  width: 7px;
+  height: 22px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(45deg, #6c8cff 0 4px, #fff 4px 8px);
+}
+
+.cake i:nth-child(1) { left: 24px; }
+.cake i:nth-child(2) { left: 52px; }
+.cake i:nth-child(3) { left: 80px; }
+
+.cake i::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  width: 11px;
+  height: 17px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 70%, #fff6b0, #ffb02e 55%, #ff5a1f);
+  box-shadow: 0 0 14px 4px rgba(255, 176, 46, 0.55);
+  transform-origin: 50% 100%;
+  animation: flicker 0.9s ease-in-out infinite alternate;
+}
+
+.cake i:nth-child(2)::before { animation-delay: -0.35s; }
+.cake i:nth-child(3)::before { animation-delay: -0.6s; }
+
+.preview-card .cake,
+.pick-preview .cake {
+  zoom: 0.6;
+  margin-bottom: 0;
+}
+
+@keyframes flicker {
+  0% { transform: scale(1) rotate(-4deg); }
+  50% { transform: scale(0.88, 1.12) rotate(3deg); }
+  100% { transform: scale(1.08, 0.92) rotate(-1deg); }
+}
+
+.cake[hidden],
+.card-age[hidden],
+.countdown-card[hidden],
+#birthday-fields[hidden] {
+  display: none;
+}
+
+/* Birthday cards carry no holiday wording. */
+body.page-card[data-theme="birthday"] .footer-tagline,
+body.page-card[data-theme="birthday"] .footer-logo span,
+body.page-card[data-theme="birthday"] .footer-bottom [data-i18n="footer.note"],
+body.page-card[data-theme="birthday"] .brand-emoji {
+  display: none;
+}
+
+.subsection-title {
+  margin: 0 0 0.6rem;
+}
+
+/* With the birthday links the menu wraps to a second line instead of scrolling. */
+@media (min-width: 1024px) and (max-width: 1499px) {
+  .site-nav {
+    flex-wrap: wrap;
+    overflow: visible;
   }
 }

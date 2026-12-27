@@ -34,7 +34,7 @@
     var SITE = {
         name: 'ChristmasToNewYear',
         tagline: 'Send joy from Christmas to the New Year 🎄🎆',
-        description: 'Create a free animated Christmas or New Year greeting card, get a unique shareable link and send joy from Christmas to the New Year.',
+        description: 'Create a free animated birthday, Christmas or New Year greeting card, get a unique shareable link and share the joy.',
         footerNote: 'Made with 🎄 and 🎆 for everyone you love.',
 
         // Contact: change this address to the mailbox that should receive
@@ -57,11 +57,43 @@
     };
 
     /* ------------------------------------------------------------------ */
-    /* Template catalogue: 4 Christmas, 4 New Year, 1 combined            */
+    /* Template catalogue: 4 birthday, 4 Christmas, 4 New Year, 1 combined */
     /* Visual styling lives in assets/css/style.css under .tpl-{slug}.    */
     /* ------------------------------------------------------------------ */
 
     var templates = [
+        {
+            slug: 'balloon-party',
+            name: 'Balloon Party',
+            mode: 'birthday',
+            emoji: '🎈',
+            decor: ['🎈', '🎉', '🎈', '🎁'],
+            tagline: 'Bright floating balloons for a happy, bouncy birthday.'
+        },
+        {
+            slug: 'birthday-cake',
+            name: 'Birthday Cake',
+            mode: 'birthday',
+            emoji: '🎂',
+            decor: ['🎂', '✨', '🧁', '🎁'],
+            tagline: 'A sweet cake with flickering candles to wish upon.'
+        },
+        {
+            slug: 'confetti-burst',
+            name: 'Confetti Burst',
+            mode: 'birthday',
+            emoji: '🎉',
+            decor: ['🎉', '🎊', '✨', '🥳'],
+            tagline: 'A shower of colorful confetti for a big celebration.'
+        },
+        {
+            slug: 'elegant-gold',
+            name: 'Elegant Gold',
+            mode: 'birthday',
+            emoji: '🥂',
+            decor: ['✨', '🥂', '🌟', '✨'],
+            tagline: 'Refined black and gold for a milestone birthday.'
+        },
         {
             slug: 'santa-letter',
             name: "Santa's Letter",
@@ -304,6 +336,91 @@
     };
 
     /* ------------------------------------------------------------------ */
+    /* Birthday message library: 42 original messages                     */
+    /* ------------------------------------------------------------------ */
+
+    var birthdayMessages = {
+        family: {
+            label: "For family",
+            intro: "Birthday wishes for parents, siblings and grandparents.",
+            items: [
+                "Happy birthday to the heart of our family. Thank you for every hug, every meal and every bit of advice. 🎂❤️",
+                "Another year of you, and our family is luckier for it. Have the happiest birthday! 🎉",
+                "Mum, Dad or whoever taught me to be brave: today we celebrate you. Happy birthday! 🎈",
+                "To my sibling and first best friend: I still want the bigger slice of cake. Happy birthday! 🍰",
+                "Grandparents like you make childhood magic. Wishing you a birthday full of warmth and smiles. 🌷",
+                "Home is wherever we are all singing off-key for you. Happy birthday, we love you! 🎶",
+                "May your birthday be as generous and kind to you as you are to all of us. 🎁"
+            ]
+        },
+        friends: {
+            label: "For friends",
+            intro: "Cheers for the friends who make life fun.",
+            items: [
+                "Happy birthday, friend! Here is to more adventures, inside jokes and late-night talks. 🥳",
+                "You make ordinary days feel like a party, so today deserves a huge one. Happy birthday! 🎉",
+                "Thank you for always showing up. Today it is my turn to cheer for you. 🎈",
+                "Another trip around the sun and you still shine. Happy birthday! ☀️",
+                "I hope your birthday is full of your favourite people, songs and snacks. 🎂",
+                "Distance cannot stop this wish: happy birthday to one of my favourite humans. 🌍",
+                "May this new year of your life bring the good news you have been waiting for. ✨"
+            ]
+        },
+        coworkers: {
+            label: "For coworkers",
+            intro: "Friendly notes for colleagues and teams.",
+            items: [
+                "Happy birthday! Thank you for making work a better place to be. 🎉",
+                "Wishing you a birthday with zero urgent emails and plenty of cake. 🍰",
+                "The whole team is cheering for you today. Have a wonderful birthday! 🎈",
+                "Here is to a great year of good ideas and well-earned breaks. Happy birthday! 🥂",
+                "Your patience and good humour make the busy days easier. Enjoy your day! ☕",
+                "May your meetings be short and your celebration long. Happy birthday! 😄",
+                "It is a pleasure working with you. Wishing you health and success this year. ✨"
+            ]
+        },
+        kids: {
+            label: "For kids",
+            intro: "Cheerful wishes for little ones.",
+            items: [
+                "Happy birthday, superstar! Today you are the boss of the balloons. 🎈",
+                "You are one year bigger, braver and more brilliant. Hooray for you! 🌟",
+                "May your day be full of cake, giggles and the best surprises. 🎂",
+                "Roar like a dinosaur, it is your birthday! Have the most fun ever. 🦖",
+                "Make a big wish and blow out those candles. Happy birthday! 🕯️",
+                "Someone very special is celebrating today, and it is you! 🎉",
+                "Happy birthday to our little explorer. Big adventures are waiting! 🚀"
+            ]
+        },
+        funny: {
+            label: "Funny and light",
+            intro: "A giggle to go with the candles.",
+            items: [
+                "Happy birthday! You are not older, you are just a limited vintage edition. 🍷",
+                "I would have counted your candles, but the fire brigade asked me not to. 🚒",
+                "Congratulations on surviving another year of my jokes. Happy birthday! 😄",
+                "Age is just a number. Yours is simply a very enthusiastic one. 🎂",
+                "Calories do not count on birthdays. I checked with nobody. 🍰",
+                "You still look great, especially with the lights dimmed. Happy birthday! 🕯️",
+                "My present is my company. No returns, no refunds. 🎁"
+            ]
+        },
+        short: {
+            label: "Short and sweet",
+            intro: "Quick wishes for texts and tags.",
+            items: [
+                "Happy birthday! 🎂",
+                "Have the best day! 🎉",
+                "Wishing you joy all year. ✨",
+                "Cheers to you! 🥂",
+                "Make a wish! 🕯️",
+                "Party time, birthday star! 🌟",
+                "Lots of love on your birthday. ❤️"
+            ]
+        }
+    };
+
+    /* ------------------------------------------------------------------ */
     /* Helpers                                                            */
     /* ------------------------------------------------------------------ */
 
@@ -317,6 +434,9 @@
     }
 
     function modeLabel(mode) {
+        if (mode === 'birthday') {
+            return '🎂 Birthday';
+        }
         if (mode === 'newyear') {
             return '🎆 New Year';
         }
@@ -327,6 +447,9 @@
     }
 
     function cardGreeting(theme) {
+        if (theme === 'birthday') {
+            return 'Happy Birthday';
+        }
         if (theme === 'newyear') {
             return 'Happy New Year';
         }
@@ -399,8 +522,66 @@
         return new Date(y, month, day, 0, 0, 0, 0);
     }
 
-    function computeCountdown(mode, now, t) {
+    /* Birthday dates are stored as month and day only ("MM-DD"), never a year. */
+    function isBirthday(value) {
+        var m = /^(\d{2})-(\d{2})$/.exec(String(value || ''));
+        if (!m) {
+            return false;
+        }
+        var d = new Date(2000, Number(m[1]) - 1, Number(m[2])); // 2000 is a leap year
+        return d.getMonth() === Number(m[1]) - 1 && d.getDate() === Number(m[2]);
+    }
+
+    /* Feb 29 is celebrated on Feb 28 in years without a leap day. */
+    function birthdayIn(year, value) {
+        var month = Number(value.slice(0, 2)) - 1;
+        var day = Number(value.slice(3));
+        var d = mkDate(year, month, day);
+        return d.getMonth() === month ? d : mkDate(year, month + 1, 0);
+    }
+
+    function birthdayCountdown(value, now, t) {
+        var y = now.getFullYear();
+        var today = mkDate(y, now.getMonth(), now.getDate());
+        var target = birthdayIn(y, value);
+        if (target.getTime() === today.getTime()) {
+            return {
+                celebrate: true,
+                label: typeof t === 'function' ? t('countdown.birthday.celebrate') : '🎂 Happy Birthday! ✨',
+                parts: { days: 0, hours: 0, minutes: 0, seconds: 0 }
+            };
+        }
+        if (target < today) {
+            target = birthdayIn(y + 1, value);
+        }
+        var total = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+        var label;
+        var unit = total >= 86400 ? ['days', 'day', 86400] : (total >= 3600 ? ['hours', 'hour', 3600] : ['minutes', 'minute', 60]);
+        var n = Math.floor(total / unit[2]);
+        if (total < 60) {
+            label = typeof t === 'function' ? t('countdown.birthday.almost') : '🎂 The birthday is almost here!';
+        } else if (typeof t === 'function') {
+            label = t('countdown.birthday.' + unit[0], { n: n });
+        } else {
+            label = '🎂 ' + n + ' ' + unit[1] + (n === 1 ? '' : 's') + ' until the birthday';
+        }
+        return {
+            celebrate: false,
+            label: label,
+            parts: {
+                days: Math.floor(total / 86400),
+                hours: Math.floor((total % 86400) / 3600),
+                minutes: Math.floor((total % 3600) / 60),
+                seconds: total % 60
+            }
+        };
+    }
+
+    function computeCountdown(mode, now, t, birthday) {
         now = now || new Date();
+        if (mode === 'birthday' && isBirthday(birthday)) {
+            return birthdayCountdown(birthday, now, t);
+        }
         var y = now.getFullYear();
         var christmas = mkDate(y, 11, 25);
         var nextNewYear = mkDate(y + 1, 0, 1);
@@ -475,6 +656,8 @@
         templates: templates,
         christmasMessages: christmasMessages,
         newYearWishes: newYearWishes,
+        birthdayMessages: birthdayMessages,
+        isBirthday: isBirthday,
         templateBySlug: templateBySlug,
         modeLabel: modeLabel,
         cardGreeting: cardGreeting,

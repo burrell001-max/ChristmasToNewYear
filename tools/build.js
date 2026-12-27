@@ -24,6 +24,7 @@ const EXPIRY_DAYS = data.EXPIRY_DAYS;
 const TEMPLATES = data.templates;
 const CHRISTMAS_GROUPS = data.christmasMessages;
 const NEW_YEAR_GROUPS = data.newYearWishes;
+const BIRTHDAY_GROUPS = data.birthdayMessages;
 const SITE_NAME = SITE.name;
 
 /* ---------------------------------------------------------------------- */
@@ -212,7 +213,7 @@ function schemaWebApplication() {
         '@type': 'WebApplication',
         name: SITE_NAME + ' Greeting Card Creator',
         url: absUrl('create-greeting'),
-        description: 'Create a free animated Christmas or New Year greeting card, get a unique shareable link and send it to friends and family.',
+        description: 'Create a free animated birthday, Christmas or New Year greeting card, get a unique shareable link and send it to friends and family.',
         applicationCategory: 'MultimediaApplication',
         operatingSystem: 'Any',
         browserRequirements: 'Requires JavaScript',
@@ -271,7 +272,9 @@ const CRUMB_KEYS = {
     'New Year Greeting Cards': 'crumb.newYearCards',
     'Christmas Messages': 'crumb.christmasMessages',
     'New Year Wishes 2027': 'crumb.newYearWishes',
-    'A holiday card': 'crumb.card'
+    'A holiday card': 'crumb.card',
+    'Birthday Greeting Cards': 'crumb.birthdayCards',
+    'Birthday Messages': 'crumb.birthdayMessages'
 };
 
 function crumbText(name) {
@@ -292,6 +295,7 @@ function breadcrumbsHtml(trail) {
 function previewCardHtml(tpl, wrapperClass = 'tpl-preview') {
     return `<div class="${esc(wrapperClass + ' tpl-' + tpl.slug)}">` +
         '<div class="preview-card">' +
+        (tpl.slug === 'birthday-cake' ? CAKE_HTML : '') +
         `<p class="preview-decor" aria-hidden="true">${esc(tpl.decor.join(' '))}</p>` +
         `<p class="preview-greeting" data-i18n="greeting.${esc(tpl.mode)}">${esc(data.cardGreeting(tpl.mode))}</p>` +
         '<p class="preview-names" data-i18n="preview.names">To someone special, from you ✨</p>' +
@@ -345,6 +349,8 @@ function headerHtml(opts) {
     } else {
         const links = [
             ['', 'Home', 'home', 'nav.home'],
+            ['birthday-greeting-cards', 'Birthday Cards', 'birthday-greeting-cards', 'nav.birthdayCards'],
+            ['birthday-messages', 'Birthday Messages', 'birthday-messages', 'nav.birthdayMessages'],
             ['christmas-greeting-cards', 'Christmas Cards', 'christmas-greeting-cards', 'nav.christmasCards'],
             ['new-year-greeting-cards', 'New Year Cards', 'new-year-greeting-cards', 'nav.newYearCards'],
             ['christmas-messages', 'Christmas Messages', 'christmas-messages', 'nav.christmasMessages'],
@@ -416,11 +422,13 @@ function footerHtml(extraScripts = '', pageOpts = {}) {
       <p class="footer-heading" data-i18n="footer.createHeading">Create</p>
       <a href="${esc(href('create-greeting'))}" data-i18n="footer.createCard">Create a greeting card</a>
       <a href="${esc(href('templates'))}" data-i18n="footer.templateGallery">Template gallery</a>
+      <a href="${esc(href('birthday-greeting-cards'))}" data-i18n="footer.birthdayCards">Birthday greeting cards</a>
       <a href="${esc(href('christmas-greeting-cards'))}" data-i18n="footer.christmasCards">Christmas greeting cards</a>
       <a href="${esc(href('new-year-greeting-cards'))}" data-i18n="footer.newYearCards">New Year greeting cards</a>
     </nav>
     <nav class="footer-nav" aria-label="Greeting ideas" data-i18n-aria="footer.ideasAria">
       <p class="footer-heading" data-i18n="footer.ideasHeading">Ideas</p>
+      <a href="${esc(href('birthday-messages'))}" data-i18n="footer.birthdayMessages">Birthday messages</a>
       <a href="${esc(href('christmas-messages'))}" data-i18n="footer.christmasMessages">Christmas messages</a>
       <a href="${esc(href('new-year-wishes'))}" data-i18n="footer.newYearWishes">New Year wishes 2027</a>
     </nav>
@@ -460,6 +468,8 @@ const PAGE_KEYS = {
     'christmas-messages': 'christmasMessages',
     'new-year-wishes': 'newYearWishes',
     'card': 'card',
+    'birthday-greeting-cards': 'birthdayCards',
+    'birthday-messages': 'birthdayMessages',
     '404': 'notFound'
 };
 
@@ -497,7 +507,7 @@ ${canonical ? `<meta property="og:url" content="${esc(canonical)}">\n` : ''}<met
 <meta name="twitter:title" content="${esc(opts.title)}">
 <meta name="twitter:description" content="${esc(opts.description)}">
 <meta name="twitter:image" content="${esc(ogImage)}">
-<meta name="theme-color" content="${theme === 'christmas' ? '#0d2818' : '#070b1f'}">
+<meta name="theme-color" content="${theme === 'christmas' ? '#0d2818' : (theme === 'birthday' ? '#2a0f4a' : '#070b1f')}">
 <script>
 /* On a first visit, pick a language from the browser's language list and save it.
    A saved choice is never replaced. If the chosen language is not English, hide
@@ -541,18 +551,18 @@ ${footerHtml(opts.extraScripts, { cardPage: opts.bodyClass === 'page-card' })}`;
 
 const CHRISTMAS_TOTAL = data.countMessages(CHRISTMAS_GROUPS);
 const NEW_YEAR_TOTAL = data.countMessages(NEW_YEAR_GROUPS);
+const BIRTHDAY_TOTAL = data.countMessages(BIRTHDAY_GROUPS);
+const CAKE_HTML = '<span class="cake" aria-hidden="true"><i></i><i></i><i></i></span>';
 
 /* ---------------------------- Home ----------------------------------- */
 
-function homePage() {
-    const showcaseSlugs = ['santa-letter', 'winter-wonderland', 'midnight-countdown', 'christmas-to-new-year'];
-
-    const showcase = showcaseSlugs.map((slug) => {
+function showcaseHtml(slugs) {
+    return slugs.map((slug) => {
         const tpl = data.templateBySlug(slug);
         if (!tpl) {
             return '';
         }
-        return `        <article class="tpl-item">
+        return `        <article class="tpl-item" data-mode="${esc(tpl.mode)}">
           ${previewCardHtml(tpl)}
           <div class="tpl-info">
             <h3><span aria-hidden="true">${esc(tpl.emoji)}</span> <span data-i18n="template.${esc(tpl.slug)}.name">${esc(tpl.name)}</span></h3>
@@ -564,23 +574,52 @@ function homePage() {
           </div>
         </article>`;
     }).join('\n');
+}
 
+function homePage() {
+    const showcase = showcaseHtml(['santa-letter', 'winter-wonderland', 'midnight-countdown', 'christmas-to-new-year']);
+    const birthdayShowcase = showcaseHtml(TEMPLATES.filter((tpl) => tpl.mode === 'birthday').map((tpl) => tpl.slug));
+    const birthdayUrl = href('create-greeting', { theme: 'birthday' });
     const sponsoredBanner = midPageSponsored();
 
     const content = `
 <section class="section hero">
   <div class="container hero-inner">
+    <p class="hero-badge" data-i18n="home.bdayBadge">🎂 Birthday cards</p>
+    <h1 class="hero-title" data-i18n="home.bdayTitle">Make their birthday sparkle 🎂🎈</h1>
+    <p class="hero-lead" data-i18n="home.bdayLead">Create a free animated birthday card in under a minute. Pick a design, write your wishes and share one link. 🎉</p>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-lg" href="${esc(birthdayUrl)}" data-i18n="home.bdayCta">Create a Birthday Card 🎂</a>
+      <a class="btn btn-gold btn-lg" href="${esc(href('birthday-messages'))}" data-i18n="home.bdayCta2">Birthday Messages 💌</a>
+    </div>
+    <p class="hero-note" data-i18n="home.note">Free • No sign-up • Your card link stays live for ${EXPIRY_DAYS} days</p>
+  </div>
+</section>
+
+<section class="section section-tight" id="birthday-templates">
+  <div class="container">
+    <div class="section-head center-box">
+      <h2 data-i18n="home.bdayTplTitle">Birthday designs 🎈</h2>
+    </div>
+    <div class="template-grid">
+${birthdayShowcase}
+    </div>
+  </div>
+</section>
+
+<section class="section hero" id="holiday-cards" data-theme="christmas">
+  <div class="container hero-inner">
     <p class="hero-badge" data-i18n="home.badge">🎄 Christmas → 🎆 New Year</p>
-    <h1 class="hero-title" data-i18n="home.title">${esc(SITE.tagline)}</h1>
+    <h2 class="hero-title" data-i18n="home.holidayTitle">Holiday Cards</h2>
+    <p class="hero-lead" data-i18n="home.title">${esc(SITE.tagline)}</p>
     <p class="hero-lead" data-i18n="home.lead">Create a personalized, animated holiday card in under a minute. Pick a festive template, write your message and share one link with everyone you love. 🎁✨</p>
     <div class="hero-countdown">
       ${countdownHtml('site', 'countdown-hero')}
     </div>
     <div class="cta-row">
-      <a class="btn btn-primary btn-lg" href="${esc(href('create-greeting'))}" data-i18n="home.ctaPrimary">Create Your Greeting Card 🎁</a>
+      <a class="btn btn-primary btn-lg" href="${esc(href('create-greeting', { theme: 'christmas' }))}" data-i18n="home.ctaPrimary">Create Your Greeting Card 🎁</a>
       <a class="btn btn-gold btn-lg" href="${esc(href('templates'))}" data-i18n="home.ctaSecondary">See the Templates ✨</a>
     </div>
-    <p class="hero-note" data-i18n="home.note">Free • No sign-up • Your card link stays live for ${EXPIRY_DAYS} days</p>
   </div>
 </section>
 
@@ -620,8 +659,8 @@ ${sponsoredBanner}
 ${showcase}
     </div>
     <div class="cta-row section-cta">
-      <a class="btn btn-ghost" href="${esc(href('templates'))}" data-i18n="home.browseAll">Browse all 9 templates ✨</a>
-      <a class="btn btn-gold" href="${esc(href('create-greeting'))}" data-i18n="home.startNow">Start Your Card Now 🎁</a>
+      <a class="btn btn-ghost" href="${esc(href('templates'))}" data-i18n="home.browseAll">Browse all ${TEMPLATES.length} templates ✨</a>
+      <a class="btn btn-gold" href="${esc(href('create-greeting', { theme: 'christmas' }))}" data-i18n="home.startNow">Start Your Card Now 🎁</a>
     </div>
   </div>
 </section>
@@ -671,7 +710,7 @@ ${showcase}
       <h2 data-i18n="home.ctaTitle">Ready to make someone smile? 🎄</h2>
       <p data-i18n="home.ctaText">It takes less than a minute. Write your message, share the link and let the snow fall or the fireworks fly. 🎆</p>
       <div class="cta-row">
-        <a class="btn btn-gold btn-lg" href="${esc(href('create-greeting'))}" data-i18n="home.ctaBtn">Create Your Greeting Card 🎁</a>
+        <a class="btn btn-gold btn-lg" href="${esc(href('create-greeting', { theme: 'christmas' }))}" data-i18n="home.ctaBtn">Create Your Greeting Card 🎁</a>
       </div>
     </div>
   </div>
@@ -679,8 +718,10 @@ ${showcase}
 
     return layout({
         path: '',
-        title: 'Free Christmas & New Year E-Cards | ' + SITE_NAME,
-        description: 'Create a free animated Christmas or New Year greeting card online. Add your message, get a unique link and send joy in under a minute. Free! 🎄🎆✨',
+        title: 'Free Birthday, Christmas & New Year E-Cards | ' + SITE_NAME,
+        description: 'Create a free animated birthday card online, or a Christmas or New Year card. Add your message, get a unique link and send it in a minute. 🎂🎄🎆',
+        ogImage: absFile('assets/img/og-birthday.png'),
+        theme: 'birthday',
         canonicalPath: '',
         activeNav: 'home',
         schema: [schemaWebsite(), schemaOrganization()],
@@ -694,6 +735,7 @@ function pickCardHtml(tpl, checked) {
     return `            <label class="pick-card tpl-${esc(tpl.slug)}" data-mode="${esc(tpl.mode)}">
               <input type="radio" name="template" value="${esc(tpl.slug)}" data-mode="${esc(tpl.mode)}"${checked ? ' checked' : ''}>
               <span class="pick-preview">
+                ${tpl.slug === 'birthday-cake' ? CAKE_HTML : ''}
                 <span class="pick-decor" aria-hidden="true">${esc(tpl.decor.join(' '))}</span>
                 <span class="pick-greeting" data-i18n="greeting.${esc(tpl.mode)}">${esc(data.cardGreeting(tpl.mode))}</span>
               </span>
@@ -706,7 +748,7 @@ function pickCardHtml(tpl, checked) {
 }
 
 function createPage() {
-    const pickers = TEMPLATES.map((tpl) => pickCardHtml(tpl, tpl.slug === 'santa-letter')).join('\n');
+    const pickers = TEMPLATES.map((tpl) => pickCardHtml(tpl, tpl.slug === 'balloon-party')).join('\n');
     const sponsorBox = sponsoredSquareBox('', '🎁 Free gift - open here', 'sponsored.createBoxText');
 
     const content = `
@@ -715,7 +757,7 @@ function createPage() {
     <div class="center-box">
       ${breadcrumbsHtml([{ name: 'Create a Greeting Card', path: 'create-greeting' }])}
       <p class="eyebrow" data-i18n="create.eyebrow">🎁 Free • No sign-up</p>
-      <h1 data-i18n="create.title">Create Your Holiday Greeting Card</h1>
+      <h1 data-i18n="create.title">Create Your Greeting Card</h1>
       <p class="lead" data-i18n="create.lead">Pick a template, write your message and get a unique link to share. It takes less than a minute. ✨</p>
     </div>
   </div>
@@ -744,10 +786,11 @@ function createPage() {
       <fieldset class="form-field">
         <legend><span data-i18n="create.step1">1. Choose a template</span> <span class="req" aria-hidden="true">*</span></legend>
         <div class="mode-tabs" data-mode-tabs="#template-picker" role="tablist" aria-label="Seasonal mode" data-i18n-aria="create.seasonAria">
-          <button type="button" class="mode-tab" data-mode-filter="christmas" role="tab" aria-selected="true" data-i18n="mode.christmas">🎄 Christmas</button>
+          <button type="button" class="mode-tab" data-mode-filter="birthday" role="tab" aria-selected="true" data-i18n="mode.birthday">🎂 Birthday</button>
+          <button type="button" class="mode-tab" data-mode-filter="christmas" role="tab" aria-selected="false" data-i18n="mode.christmas">🎄 Christmas</button>
           <button type="button" class="mode-tab" data-mode-filter="newyear" role="tab" aria-selected="false" data-i18n="mode.newyear">🎆 New Year</button>
         </div>
-        <div class="template-picker" id="template-picker" data-initial-mode="christmas">
+        <div class="template-picker" id="template-picker" data-initial-mode="birthday">
 ${pickers}
         </div>
         <p class="field-error" data-error="template" hidden></p>
@@ -766,8 +809,21 @@ ${pickers}
         </div>
       </div>
 
+      <div class="form-grid" id="birthday-fields">
+        <div class="form-field">
+          <label for="age" data-i18n="create.age">Age (optional)</label>
+          <input type="number" id="age" name="age" min="1" max="120" step="1" inputmode="numeric">
+          <p class="field-error" data-error="age" hidden></p>
+        </div>
+        <div class="form-field">
+          <label for="birthday" data-i18n="create.birthday">Birthday date (optional)</label>
+          <input type="date" id="birthday" name="birthday">
+          <span class="field-hint" data-i18n="create.birthdayHint">Adds a countdown. Only the month and day go into the link.</span>
+        </div>
+      </div>
+
       <div class="form-field">
-        <label for="message"><span data-i18n="create.step4">4. Your holiday message</span> <span class="req" aria-hidden="true">*</span></label>
+        <label for="message"><span data-message-label data-i18n="create.step4">4. Your holiday message</span> <span class="req" aria-hidden="true">*</span></label>
         <textarea id="message" name="message" rows="6" maxlength="600" required data-counter-input="#message-counter" placeholder="Write something warm and personal... 🎄" data-i18n-placeholder="create.messagePlaceholder"></textarea>
         <p class="field-error" data-error="message" hidden></p>
         <div class="field-foot">
@@ -787,8 +843,9 @@ ${sponsorBox}
 
     return layout({
         path: 'create-greeting',
-        title: 'Free Christmas & New Year Card Maker | ' + SITE_NAME,
-        description: 'Create a free personalized Christmas card online in under a minute. Pick a template, write a holiday message and share your card with one link. 🎄🎆',
+        title: 'Free Birthday & Holiday Card Maker | ' + SITE_NAME,
+        description: 'Create a free personalized birthday, Christmas or New Year card online. Pick a template, write your message and share your card with one link. 🎂🎄',
+        theme: 'birthday',
         activeNav: 'create',
         schema: [
             schemaWebApplication(),
@@ -823,8 +880,9 @@ function templatesPage() {
 <section class="section page-head">
   <div class="container center-box">
     ${breadcrumbsHtml([{ name: 'Card Templates', path: 'templates' }])}
-    <p class="eyebrow" data-i18n="templates.eyebrow">✨ 9 animated designs</p>
-    <h1 data-i18n="templates.title">Christmas &amp; New Year Card Templates</h1>
+    <p class="eyebrow" data-i18n="templates.eyebrow">✨ ${TEMPLATES.length} animated designs</p>
+    <h1 data-i18n="templates.title">Birthday, Christmas &amp; New Year Card Templates</h1>
+    <p class="lead" data-i18n="templates.leadBirthday">Four birthday designs with balloons, candles and confetti.</p>
     <p class="lead" data-i18n="templates.lead">Four Christmas designs with falling snow, four New Year designs with fireworks, and one combined "Christmas to New Year" card that celebrates both holidays. Every template is free and works on phones and computers.</p>
   </div>
 </section>
@@ -833,10 +891,11 @@ function templatesPage() {
   <div class="container">
     <div class="gallery-toolbar">
       <div class="mode-tabs" data-mode-tabs="#gallery-grid" role="tablist" aria-label="Filter templates by seasonal mode" data-i18n-aria="templates.filterAria">
+        <button type="button" class="mode-tab" data-mode-filter="birthday" role="tab" aria-selected="true" data-i18n="mode.birthday">🎂 Birthday</button>
         <button type="button" class="mode-tab" data-mode-filter="christmas" role="tab" aria-selected="true" data-i18n="mode.christmas">🎄 Christmas</button>
         <button type="button" class="mode-tab" data-mode-filter="newyear" role="tab" aria-selected="false" data-i18n="mode.newyear">🎆 New Year</button>
       </div>
-      <p class="field-hint" data-i18n="templates.hint">The combined 🎄🎆 design appears in both tabs.</p>
+      <p class="field-hint" data-i18n="templates.hint">The combined 🎄🎆 design appears in both holiday tabs.</p>
     </div>
 
     <div class="template-grid" id="gallery-grid">
@@ -851,8 +910,8 @@ ${items}
 
     return layout({
         path: 'templates',
-        title: 'Christmas & New Year Card Templates | ' + SITE_NAME,
-        description: 'Browse 9 free animated greeting card templates: 4 Christmas, 4 New Year and a combined Christmas to New Year design. Pick one and send joy in a minute. 🎄🎆',
+        title: 'Birthday & Holiday Card Templates | ' + SITE_NAME,
+        description: 'Browse 13 free animated greeting card templates: 4 birthday, 4 Christmas, 4 New Year and a combined design. Pick one and send it in a minute. 🎂🎄',
         activeNav: 'templates',
         schema: [schemaBreadcrumbs([{ name: 'Card Templates', path: 'templates' }])],
         content
@@ -936,13 +995,13 @@ function privacyPage() {
 <section class="section section-tight">
   <div class="container">
     <div class="article">
-      <p><em data-i18n="privacy.updated">Last updated: December 21, 2026</em></p>
+      <p><em data-i18n="privacy.updated">Last updated: December 26, 2026</em></p>
 
       <h2 data-i18n="privacy.h1">The short version</h2>
       <p data-i18n="privacy.p1">${esc(SITE_NAME)} is a static website. It has no server of its own, no database, no accounts and no cookies. A greeting card is not stored anywhere: the whole card is packed into the link that you share.</p>
 
       <h2 data-i18n="privacy.h2">What is inside a card link</h2>
-      <p><span data-i18n="privacy.p2a">When you create a card, your browser packs the recipient's name, your name, your message, the chosen template, the theme and the expiry time into the link, after the</span> <code data-i18n="privacy.p2code">#</code> <span data-i18n="privacy.p2b">symbol. That part of the link is never sent to a server when you open the page: the card page reads it in your browser and draws the card. That is why the link is long.</span></p>
+      <p><span data-i18n="privacy.p2a">When you create a card, your browser packs the recipient's name, your name, your message, the chosen template, the theme, the expiry time and, on birthday cards, the optional age and birthday month and day into the link, after the</span> <code data-i18n="privacy.p2code">#</code> <span data-i18n="privacy.p2b">symbol. That part of the link is never sent to a server when you open the page: the card page reads it in your browser and draws the card. That is why the link is long.</span></p>
 
       <h2 data-i18n="privacy.h3">Who can see a card</h2>
       <p data-i18n="privacy.p3">Anyone who has the link can open the card, because the card travels inside it. The card page is marked noindex and is not listed on the site. Treat the link like you would treat the message itself, and do not write anything private or sensitive in a card.</p>
@@ -1333,6 +1392,89 @@ ${cards}
     }).join('\n');
 }
 
+/* ---------------------------- Birthday pages -------------------------- */
+
+function birthdayGreetingCardsPage() {
+    const ctaUrl = href('create-greeting', { theme: 'birthday' });
+    const content = `
+<section class="section page-head">
+  <div class="container center-box">
+    ${breadcrumbsHtml([{ name: 'Birthday Greeting Cards', path: 'birthday-greeting-cards' }])}
+    <p class="eyebrow" data-i18n="home.bdayBadge">🎂 Birthday cards</p>
+    <h1 data-i18n="bday.title">Free Birthday Greeting Cards</h1>
+    <p class="lead" data-i18n="bday.lead">Animated birthday cards you can make in a minute and send with one link.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}" data-i18n="home.bdayCta">Create a Birthday Card 🎂</a>
+      <a class="btn btn-gold btn-lg" href="${esc(href('birthday-messages'))}" data-i18n="home.bdayCta2">Birthday Messages 💌</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="article">
+      <h2 data-i18n="bday.h1">How it works</h2>
+      <ol>
+        <li data-i18n="bday.li1">Pick one of four designs: Balloon Party, Birthday Cake, Confetti Burst or Elegant Gold.</li>
+        <li data-i18n="bday.li2">Add the names and your message. You can also add an age and a birthday date.</li>
+        <li data-i18n="bday.li3">Share your private link by text, email or chat. No account is needed.</li>
+      </ol>
+      <h2 data-i18n="bday.h2">Countdown to the big day</h2>
+      <p data-i18n="bday.p2">If you add a date, the card counts down to the next birthday and says Happy Birthday on the day itself. Only the month and day are saved in the link.</p>
+      <h2 data-i18n="bday.h3">How long does a card last?</h2>
+      <p data-i18n="bday.p3">Every card link works for ${EXPIRY_DAYS} days from the day you make it, so create it close to the birthday.</p>
+    </div>
+  </div>
+</section>`;
+
+    return layout({
+        path: 'birthday-greeting-cards',
+        title: 'Free Birthday Greeting Cards | ' + SITE_NAME,
+        description: 'Send free animated birthday cards online. Balloons, cake candles, confetti or elegant gold: add your message and share one link. 🎂🎈',
+        ogImage: absFile('assets/img/og-birthday.png'),
+        theme: 'birthday',
+        activeNav: 'birthday-greeting-cards',
+        schema: [schemaBreadcrumbs([{ name: 'Birthday Greeting Cards', path: 'birthday-greeting-cards' }])],
+        content
+    });
+}
+
+function birthdayMessagesPage() {
+    const ctaUrl = href('create-greeting', { theme: 'birthday', template: 'balloon-party' });
+    const groupsHtml = messageGroupsHtml(BIRTHDAY_GROUPS, { theme: 'birthday', template: 'balloon-party', emoji: '🎂', lib: 'birthday', i18n: 'messages.bday' });
+    const content = `
+<section class="section page-head">
+  <div class="container center-box">
+    ${breadcrumbsHtml([{ name: 'Birthday Messages', path: 'birthday-messages' }])}
+    <p class="eyebrow" data-i18n="messages.birthday.eyebrow">💌 Original birthday messages</p>
+    <h1 data-i18n="messages.birthday.title">Birthday Messages</h1>
+    <p class="lead" data-i18n="messages.birthday.lead">Tap "Use this message" and the card maker opens with the words filled in.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-lg" href="${esc(ctaUrl)}" data-i18n="home.bdayCta">Create a Birthday Card 🎂</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="article">
+${groupsHtml}
+    </div>
+  </div>
+</section>`;
+
+    return layout({
+        path: 'birthday-messages',
+        title: 'Birthday Messages & Wishes | ' + SITE_NAME,
+        description: 'Original birthday messages for family, friends, coworkers and kids. Pick one and send it in a free animated birthday card. 🎂',
+        ogImage: absFile('assets/img/og-birthday.png'),
+        theme: 'birthday',
+        activeNav: 'birthday-messages',
+        schema: [schemaBreadcrumbs([{ name: 'Birthday Messages', path: 'birthday-messages' }])],
+        content
+    });
+}
+
 function christmasMessagesPage() {
     const ctaUrl = href('create-greeting', { theme: 'christmas', template: 'santa-letter' });
     const groupsHtml = messageGroupsHtml(CHRISTMAS_GROUPS, { theme: 'christmas', template: 'santa-letter', emoji: '🎁', lib: 'christmas', i18n: 'messages.xmas' });
@@ -1468,7 +1610,7 @@ function cardPage() {
       partner: false,
       headingKey: 'nf.cardHeading',
       textKey: 'nf.cardText',
-      heading: '🎄🎆 This card has expired or never existed',
+      heading: '🎁 This card has expired or never existed',
       text: 'The link may be mistyped, or the card has reached the end of its life. Greetings stay live for ' + EXPIRY_DAYS + ' days. Why not send a fresh one?'
   })}
 
@@ -1489,6 +1631,8 @@ function cardPage() {
     <p class="card-decor" id="card-decor" aria-hidden="true"></p>
     <p class="card-eyebrow" id="card-eyebrow"></p>
     <h1 class="card-title" id="card-title" tabindex="-1"><span id="card-greeting"></span>, <span class="card-recipient" id="card-recipient"></span>!</h1>
+    <p class="card-age" id="card-age" hidden></p>
+    <span class="cake" id="card-cake" aria-hidden="true" hidden><i></i><i></i><i></i></span>
     <p class="card-message" id="card-message"></p>
     <p class="card-signoff" id="card-signoff"></p>
     ${countdownHtml('site', 'countdown-card')}
@@ -1502,8 +1646,8 @@ function cardPage() {
 
     return layout({
         path: 'card',
-        title: 'A holiday card for you 🎄 | ' + SITE_NAME,
-        description: 'Open your personalized holiday card. Create and send your own free animated Christmas or New Year greeting card in under a minute.',
+        title: 'A card for you 🎁 | ' + SITE_NAME,
+        description: 'Open your personalized greeting card. Create and send your own free animated card in under a minute.',
         robots: 'noindex, follow',
         ogType: 'article',
         minimalHeader: true,
@@ -1545,6 +1689,8 @@ function sitemapXml() {
     const today = new Date().toISOString().slice(0, 10);
     const pages = [
         ['', 'daily', '1.0'],
+        ['birthday-greeting-cards', 'weekly', '0.9'],
+        ['birthday-messages', 'weekly', '0.8'],
         ['christmas-greeting-cards', 'daily', '0.9'],
         ['new-year-greeting-cards', 'daily', '0.9'],
         ['create-greeting', 'weekly', '0.9'],
@@ -1598,6 +1744,8 @@ const pages = [
     ['about/index.html', aboutPage()],
     ['privacy/index.html', privacyPage()],
     ['contact/index.html', contactPage()],
+    ['birthday-greeting-cards/index.html', birthdayGreetingCardsPage()],
+    ['birthday-messages/index.html', birthdayMessagesPage()],
     ['christmas-greeting-cards/index.html', christmasGreetingCardsPage()],
     ['new-year-greeting-cards/index.html', newYearGreetingCardsPage()],
     ['christmas-messages/index.html', christmasMessagesPage()],

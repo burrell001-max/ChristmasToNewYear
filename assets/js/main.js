@@ -79,7 +79,7 @@
         function render() {
             var now = new Date();
             Array.prototype.forEach.call(nodes, function (el) {
-                var result = data.computeCountdown(el.getAttribute('data-mode') || 'site', now, t);
+                var result = data.computeCountdown(el.getAttribute('data-mode') || 'site', now, t, el.getAttribute('data-date'));
                 var label = el.querySelector('[data-countdown-label]');
                 var units = el.querySelector('[data-countdown-units]');
                 if (label) {
@@ -282,6 +282,91 @@
         window.requestAnimationFrame(tick);
     }
 
+    var PARTY_COLORS = ['#ff4f81', '#ffc93c', '#35d0ba', '#6c8cff', '#c77dff', '#ff8c42'];
+
+    /** Shared loop for the birthday canvases: balloons rise, confetti falls. */
+    function initParty(canvas, palette, balloons) {
+        var ctx = canvas.getContext('2d');
+        if (!ctx) {
+            return;
+        }
+        var items = [];
+        var w = 0;
+        var h = 0;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        function make(anywhere) {
+            var size = balloons ? 16 + Math.random() * 16 : 4 + Math.random() * 6;
+            return {
+                x: Math.random() * w,
+                y: anywhere ? Math.random() * h : (balloons ? h + size * 4 : -12),
+                size: size,
+                speed: balloons ? 0.4 + Math.random() * 0.8 : 0.8 + Math.random() * 1.6,
+                phase: Math.random() * Math.PI * 2,
+                spin: 0.02 + Math.random() * 0.06,
+                color: palette[Math.floor(Math.random() * palette.length)]
+            };
+        }
+
+        function resize() {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            var count = balloons ? Math.min(22, Math.max(9, Math.round(w / 65))) : Math.min(140, Math.max(50, Math.round(w / 10)));
+            items = [];
+            for (var i = 0; i < count; i++) {
+                items.push(make(true));
+            }
+        }
+
+        function tick() {
+            ctx.clearRect(0, 0, w, h);
+            for (var i = 0; i < items.length; i++) {
+                var p = items[i];
+                p.phase += balloons ? 0.015 : p.spin;
+                p.y += balloons ? -p.speed : p.speed;
+                p.x += Math.sin(p.phase) * (balloons ? 0.35 : 0.8);
+                if ((balloons && p.y < -p.size * 4) || (!balloons && p.y > h + 12)) {
+                    items[i] = make(false);
+                    continue;
+                }
+                ctx.fillStyle = p.color;
+                if (balloons) {
+                    ctx.globalAlpha = 0.85;
+                    ctx.beginPath();
+                    ctx.ellipse(p.x, p.y, p.size, p.size * 1.25, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y + p.size * 1.2);
+                    ctx.lineTo(p.x - 4, p.y + p.size * 1.25 + 6);
+                    ctx.lineTo(p.x + 4, p.y + p.size * 1.25 + 6);
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y + p.size * 1.25 + 6);
+                    ctx.quadraticCurveTo(p.x + Math.sin(p.phase) * 9, p.y + p.size * 2.2, p.x, p.y + p.size * 3);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                } else {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.phase);
+                    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                    ctx.restore();
+                }
+            }
+            window.requestAnimationFrame(tick);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        window.requestAnimationFrame(tick);
+    }
+
     function initFx() {
         if (reduceMotion) {
             return;
@@ -289,7 +374,10 @@
         var canvases = document.querySelectorAll('canvas[data-fx]');
         Array.prototype.forEach.call(canvases, function (canvas) {
             var type = canvas.getAttribute('data-fx');
-            if (type === 'snow') {
+            if (type === 'balloons' || type === 'confetti') {
+                var colors = (canvas.getAttribute('data-colors') || '').split(',').filter(Boolean);
+                initParty(canvas, colors.length ? colors : PARTY_COLORS, type === 'balloons');
+            } else if (type === 'snow') {
                 initSnow(canvas);
             } else if (type === 'fireworks') {
                 var palette = (canvas.getAttribute('data-colors') || '')
@@ -336,7 +424,7 @@
 
                 Array.prototype.forEach.call(items(), function (item) {
                     var m = item.getAttribute('data-mode');
-                    item.hidden = !(m === mode || m === 'combined');
+                    item.hidden = !(m === mode || (m === 'combined' && mode !== 'birthday'));
                 });
 
                 // If the checked radio got hidden, select the first visible radio.
@@ -355,6 +443,7 @@
                     }
                 }
                 syncSelected();
+                scope.dispatchEvent(new CustomEvent('ctny:modechange', { detail: { mode: mode } }));
             }
 
             Array.prototype.forEach.call(buttons, function (btn) {
@@ -371,7 +460,7 @@
 
             // Start on the mode set by ?theme= / ?template=, or on the first tab.
             var initial = scope.getAttribute('data-initial-mode');
-            if (initial !== 'christmas' && initial !== 'newyear') {
+            if (initial !== 'christmas' && initial !== 'newyear' && initial !== 'birthday') {
                 initial = null;
             }
             if (!initial) {
@@ -379,7 +468,7 @@
                 if (preset) {
                     var presetCard = preset.closest('[data-mode]');
                     var presetMode = presetCard ? presetCard.getAttribute('data-mode') : null;
-                    if (presetMode === 'christmas' || presetMode === 'newyear') {
+                    if (presetMode === 'christmas' || presetMode === 'newyear' || presetMode === 'birthday') {
                         initial = presetMode;
                     }
                 }
@@ -527,6 +616,10 @@
     }
 
     function smsCardText(theme, sender, url) {
+        if (theme === 'birthday') {
+            return t('card.sms.birthday', { sender: sender, url: url },
+                '🎂 ' + sender + ' sent you a birthday card: ' + url);
+        }
         if (theme === 'newyear') {
             return t('card.sms.newyear', { sender: sender, url: url },
                 '🎄 ' + sender + ' sent you a New Year card: ' + url);
@@ -681,6 +774,18 @@
             return { ok: false };
         }
 
+        // Optional birthday extras. Anything invalid is ignored.
+        var age = null;
+        var birthday = '';
+        if (tpl.mode === 'birthday') {
+            if (typeof obj.age === 'number' && obj.age % 1 === 0 && obj.age >= 1 && obj.age <= 120) {
+                age = obj.age;
+            }
+            if (data.isBirthday(obj.birthday)) {
+                birthday = obj.birthday;
+            }
+        }
+
         return {
             ok: true,
             expired: expiresAt <= Date.now(),
@@ -690,7 +795,9 @@
                 recipient: recipient,
                 sender: sender,
                 message: message,
-                expiresAt: expiresAt
+                expiresAt: expiresAt,
+                age: age,
+                birthday: birthday
             }
         };
     }
@@ -761,14 +868,46 @@
                 Array.prototype.forEach.call(picker.querySelectorAll('input[name="template"]'), function (radio) {
                     radio.checked = radio.value === tpl.slug;
                 });
-                initialMode = tpl.mode;
+                initialMode = tpl.mode === 'combined' ? 'christmas' : tpl.mode;
             }
         }
-        if (qTheme === 'christmas' || qTheme === 'newyear') {
+        if (qTheme === 'christmas' || qTheme === 'newyear' || qTheme === 'birthday') {
             initialMode = qTheme;
         }
         if (picker && initialMode) {
             picker.setAttribute('data-initial-mode', initialMode);
+            // A ?theme= without ?template= selects the first template of that theme.
+            var current = picker.querySelector('input[name="template"]:checked');
+            if (current && current.getAttribute('data-mode') !== initialMode && current.getAttribute('data-mode') !== 'combined') {
+                var first = picker.querySelector('input[name="template"][data-mode="' + initialMode + '"]');
+                if (first) {
+                    first.checked = true;
+                }
+            }
+        }
+
+        // Birthday and holiday modes use their own wording and fields.
+        function setWording(mode) {
+            var birthday = mode === 'birthday';
+            var extras = document.getElementById('birthday-fields');
+            if (extras) {
+                extras.hidden = !birthday;
+            }
+            var label = form.querySelector('[data-message-label]');
+            if (label) {
+                var key = birthday ? 'create.step4Birthday' : 'create.step4';
+                label.setAttribute('data-i18n', key);
+                label.textContent = t(key, null, birthday ? '4. Your birthday message' : '4. Your holiday message');
+            }
+            var phKey = birthday ? 'create.messagePlaceholderBirthday' : 'create.messagePlaceholder';
+            messageField.setAttribute('data-i18n-placeholder', phKey);
+            messageField.setAttribute('placeholder', t(phKey, null,
+                birthday ? 'Write something warm and personal... 🎂' : 'Write something warm and personal... 🎄'));
+        }
+        if (picker) {
+            picker.addEventListener('ctny:modechange', function (event) {
+                setWording(event.detail.mode);
+            });
         }
         if (messageField && qMessage) {
             messageField.value = textLimit(cleanText(qMessage, true), 600);
@@ -806,11 +945,29 @@
                 fieldErrors.sender_name = t('error.senderLong', null, 'Please keep your name to 40 characters or fewer.');
             }
             if (message === '') {
-                fieldErrors.message = t('error.messageRequired', null, 'Please write a short holiday message.');
+                fieldErrors.message = tpl && tpl.mode === 'birthday'
+                    ? t('error.messageRequiredBirthday', null, 'Please write a short birthday message.')
+                    : t('error.messageRequired', null, 'Please write a short holiday message.');
             } else if (textLen(message) < 5) {
                 fieldErrors.message = t('error.messageShort', null, 'Please write at least 5 characters.');
             } else if (textLen(message) > 600) {
                 fieldErrors.message = t('error.messageLong', null, 'Please keep your message to 600 characters or fewer.');
+            }
+
+            var age = null;
+            var birthday = '';
+            if (tpl && tpl.mode === 'birthday') {
+                var ageField = form.querySelector('[name="age"]');
+                var dateField = form.querySelector('[name="birthday"]');
+                if (ageField.value !== '' || (ageField.validity && ageField.validity.badInput)) {
+                    age = Number(ageField.value);
+                    if (ageField.value === '' || age % 1 !== 0 || age < 1 || age > 120) {
+                        fieldErrors.age = t('error.age', null, 'Please enter an age from 1 to 120, or leave it empty.');
+                    }
+                }
+                if (dateField.value !== '') {
+                    birthday = dateField.value.slice(-5);
+                }
             }
 
             var payload = null;
@@ -823,6 +980,12 @@
                     message: message,
                     expiresAt: Date.now() + data.EXPIRY_DAYS * 86400000
                 };
+                if (age !== null) {
+                    payload.age = age;
+                }
+                if (birthday !== '') {
+                    payload.birthday = birthday;
+                }
                 var encoded = b64urlEncode(JSON.stringify(payload));
                 if (!encoded) {
                     fieldErrors.form = t('error.linkFailed', null, 'We could not create your card link. Please try again.');
@@ -1135,10 +1298,12 @@
         var theme = card.theme;
         var greeting = t('greeting.' + theme, null, data.cardGreeting(theme));
         var tplName = t('template.' + tpl.slug + '.name', null, tpl.name);
-        var pageTitle = t('card.pageTitle', { recipient: card.recipient, sender: card.sender },
-            'A holiday card for ' + card.recipient + ' from ' + card.sender + ' 🎄') + ' | ' + data.SITE.name;
+        var isBday = theme === 'birthday';
+        var pageTitle = t(isBday ? 'card.pageTitleBirthday' : 'card.pageTitle', { recipient: card.recipient, sender: card.sender },
+            isBday ? 'A birthday card for ' + card.recipient + ' from ' + card.sender + ' 🎂'
+                : 'A holiday card for ' + card.recipient + ' from ' + card.sender + ' 🎄') + ' | ' + data.SITE.name;
         var season = t('card.season.' + theme, null,
-            theme === 'newyear' ? 'New Year' : (theme === 'combined' ? 'Christmas and New Year' : 'Christmas'));
+            theme === 'birthday' ? 'birthday' : (theme === 'newyear' ? 'New Year' : (theme === 'combined' ? 'Christmas and New Year' : 'Christmas')));
         var pageDescription = t('card.pageDesc', { season: season, sender: card.sender },
             'Open your personalized ' + season + ' card from ' + card.sender + '. Create and send your own free animated card in under a minute.');
         document.title = pageTitle;
@@ -1152,14 +1317,28 @@
         if (eyebrow) {
             eyebrow.textContent = tplName + ' ' + tpl.emoji;
         }
+        var backHome = stage.querySelector('[data-i18n="card.backHome"]');
+        if (backHome && isBday) {
+            backHome.textContent = t('card.backHome', null, 'Back to home 🎄').replace('🎄', '🏠');
+        }
+        var ageEl = document.getElementById('card-age');
+        if (ageEl) {
+            ageEl.hidden = card.age === null;
+            ageEl.textContent = card.age === null ? '' : t('card.age', { age: card.age }, '🎈 Turning {age} 🎈');
+        }
         var greetingEl = document.getElementById('card-greeting');
         if (greetingEl) {
             greetingEl.textContent = greeting;
         }
 
-        var shareText = justCreated
-            ? t('card.shareTextCreated', null, 'I made you a holiday card! 🎄🎆')
-            : t('card.shareTextFrom', { sender: card.sender }, 'A holiday card from ' + card.sender + ' for you 💌');
+        var shareText;
+        if (justCreated) {
+            shareText = isBday ? t('card.shareTextCreatedBirthday', null, 'I made you a birthday card! 🎂🎈')
+                : t('card.shareTextCreated', null, 'I made you a holiday card! 🎄🎆');
+        } else {
+            shareText = isBday ? t('card.shareTextFromBirthday', { sender: card.sender }, 'A birthday card from ' + card.sender + ' for you 🎂')
+                : t('card.shareTextFrom', { sender: card.sender }, 'A holiday card from ' + card.sender + ' for you 💌');
+        }
         var panel = buildSharePanel({
             url: window.location.href,
             title: greeting + ', ' + card.recipient + '!',
@@ -1188,7 +1367,7 @@
 
         document.body.className = 'page-card tpl-' + tpl.slug;
         document.body.setAttribute('data-theme', theme);
-        setMeta('meta[name="theme-color"]', theme === 'christmas' ? '#0d2818' : '#070b1f');
+        setMeta('meta[name="theme-color"]', theme === 'christmas' ? '#0d2818' : (theme === 'birthday' ? '#2a0f4a' : '#070b1f'));
 
         // Canvas layers sit behind the card (snow for Christmas, fireworks for New Year).
         var hasSnow = theme === 'christmas' || theme === 'combined';
@@ -1201,6 +1380,17 @@
             snow.setAttribute('aria-hidden', 'true');
             stage.insertBefore(snow, anchor);
         }
+        if (theme === 'birthday') {
+            var party = document.createElement('canvas');
+            party.className = 'fx-canvas';
+            party.setAttribute('data-fx', tpl.slug === 'balloon-party' || tpl.slug === 'birthday-cake' ? 'balloons' : 'confetti');
+            if (tpl.slug === 'elegant-gold') {
+                party.setAttribute('data-colors', '#f5d67b,#d4af37,#fff3c4,#b8922e');
+            }
+            party.setAttribute('aria-hidden', 'true');
+            stage.insertBefore(party, anchor);
+        }
+        document.getElementById('card-cake').hidden = tpl.slug !== 'birthday-cake';
         if (hasFireworks) {
             var fireworks = document.createElement('canvas');
             fireworks.className = 'fx-canvas';
@@ -1221,6 +1411,11 @@
         var countdown = stage.querySelector('.countdown');
         if (countdown) {
             countdown.setAttribute('data-mode', theme);
+            if (card.birthday) {
+                countdown.setAttribute('data-date', card.birthday);
+            }
+            // A birthday card without a date has nothing to count down to.
+            countdown.hidden = theme === 'birthday' && !card.birthday;
         }
 
         // Reveal the card parts but keep the gift gate hidden; startGiftGame()

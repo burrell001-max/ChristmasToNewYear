@@ -1,6 +1,6 @@
 # ChristmasToNewYear 🎄🎆
 
-Free animated Christmas and New Year greeting cards. Write a message, pick a template and share one link.
+Free animated birthday, Christmas and New Year greeting cards. Write a message, pick a template and share one link.
 
 This is a **static site**: plain HTML, CSS and JavaScript. There is no server code, no database and no framework. It runs on GitHub Pages as a project site under `/ChristmasToNewYear/`.
 
@@ -13,7 +13,7 @@ This is a **static site**: plain HTML, CSS and JavaScript. There is no server co
 | --- | --- |
 | `index.html`, `<page>/index.html` | One static HTML page per route. Each page has its own title, description, canonical URL, Open Graph and Twitter tags, and JSON-LD. |
 | `assets/css/style.css` | The whole design: theme tokens (`[data-theme]`), template tokens (`.tpl-{slug}`), layouts and animations. |
-| `assets/js/data.js` | Single source of truth: `BASE`, `SITE_URL`, `EXPIRY_DAYS`, `SITE` settings, the 9 templates, the 42 Christmas messages, the 42 New Year wishes and the countdown logic. Works in the browser (`window.CTNY`) and in Node. |
+| `assets/js/data.js` | Single source of truth: `BASE`, `SITE_URL`, `EXPIRY_DAYS`, `SITE` settings, the 13 templates, the 42 birthday messages, the 42 Christmas messages, the 42 New Year wishes and the countdown logic. Works in the browser (`window.CTNY`) and in Node. |
 | `assets/js/main.js` | Countdown, snow and firework canvas effects, template picker tabs, card maker, card page, contact form, copy link, native share, SMS sharing and QR code drawing. |
 | `assets/js/qr.js` | Small QR code generator (Kazuhiko Arase, MIT licence, licence header kept). It draws the card link as a QR code on the desktop card page. Loaded only on the card page. |
 | `tools/build.js` | Small Node script (no dependencies) that writes the HTML pages, `sitemap.xml`, `robots.txt` and `.nojekyll` from the data in `data.js`. Not needed to host the site. |
@@ -47,6 +47,10 @@ Notes:
 - **Long link warning**: when the full card link is longer than about 1,800 characters, a gentle warning under the share buttons suggests a shorter message, because a shorter message makes a shorter link.
 - The phone number is not saved in any form, cookie or storage. All SMS sharing works in the browser with a plain `sms:` link.
 - The card page and `404.html` are marked `noindex, follow`. `robots.txt` also keeps crawlers out of `/ChristmasToNewYear/card/`.
+
+### Birthday cards
+
+Birthday templates use `theme: "birthday"`. The payload may also hold `age` (1–120) and `birthday` (`"MM-DD"`, never a year). With a date, the card counts down to the next birthday; February 29 is celebrated on February 28 in other years. Cards still expire after `EXPIRY_DAYS`.
 
 ### Countdown
 
@@ -120,6 +124,8 @@ templates/index.html           template gallery
 about/index.html               about page
 privacy/index.html             privacy policy
 contact/index.html             contact page (mailto / Formspree)
+birthday-greeting-cards/index.html
+birthday-messages/index.html   42 birthday messages
 christmas-greeting-cards/index.html
 new-year-greeting-cards/index.html
 christmas-messages/index.html  42 Christmas messages
